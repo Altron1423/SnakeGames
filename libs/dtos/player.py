@@ -1,6 +1,4 @@
 from dataclasses import dataclass, field
-
-from libs.dtos.entity import EntityToClientDTO
 from libs.math import Position2, Vector2
 
 
@@ -16,12 +14,11 @@ class PlayerLoadDTO:
 
 @dataclass
 class ClientPlayerDTO:
-    """State of the local player sent from the server to the client."""
+    """Состояние игрока, передаваемое от сервера клиенту."""
     name: str
     id: int
     position: Position2
-    orientation: Vector2
     xp: "ProgressBar"
     lvl: int
     map_block: str
-    body: list[EntityToClientDTO] = field(default_factory=list)
+    body: list[Position2] = field(default_factory=list)
