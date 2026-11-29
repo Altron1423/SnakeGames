@@ -1,0 +1,15 @@
+{
+  "type": "entity_animator",
+  "data": {
+    "name": "fruit_growth",
+    "size": "<Size:32,32>",
+    "animation_pack": {
+      "idle": {
+        "texture": "fruit_growth",
+        "length": 1,
+        "speed": 1,
+        "line": 0
+      }
+    }
+  }
+}
