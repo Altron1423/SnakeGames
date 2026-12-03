@@ -1,5 +1,7 @@
 import pygame as pg
 
+from typing import Callable
+
 from .screen import Window
 from .. import MapPlate, PLATE_SIZE
 from ..game import ClientEnemy
@@ -99,7 +101,7 @@ class Camera:
         target_position (Position2): The target position for the camera to move towards.
         position (Position2): The current position of the camera.
         player ("Player"): The player instance.
-        player_animator (EntityAnimator): The animator for the player.
+        # player_animator (EntityAnimator): The animator for the player.
         entities (dict[str, ClientEnemy]): A dictionary of entities currently in view.
         was_new (bool): Flag indicating if the world state has changed.
         first_plate (Position2): The first plate position in the current view.
@@ -123,9 +125,12 @@ class Camera:
     target_position: Position2
     position: Position2
     player: "Player"
-    player_animator: EntityAnimator
+    # player_animator: EntityAnimator
     entities: dict[str, ClientEnemy]
     was_new: bool = False
+
+    get_info_positon: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]
+
     first_plate: Position2
     end_plate: Position2
     map: list[
@@ -137,7 +142,7 @@ class Camera:
     ]
 
 
-    def __init__(self, window: Window, player: "Player", player_animator: EntityAnimator):
+    def __init__(self, window: Window, func: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]):
         """Initializes the Camera.
 
         Args:
@@ -146,11 +151,9 @@ class Camera:
             player_animator (EntityAnimator): The animator for the player.
         """
         self.window = window
-        self.player = player
+        self.get_info_positon = func
         self.entities = {}
-        self.player_animator = player_animator
-        self.player_animator.set_default_size(player.collision*4)
-        self.target_position = self.position = player.position
+        self.target_position = self.position = Position2()
         self.set_surface_size()
         self.save_zone = Size2(200, 200)
 
@@ -217,37 +220,21 @@ class Camera:
 
     def draw_entity(self, entity: ClientEnemy):
         """Draws a remote entity and each of its body segment entities."""
-        # Draw the tail first so the head is rendered over the body.
-        for segment in reversed(entity.body):
-            self.draw_entity(segment)
         self._draw_animated_entity(entity)
 
     def draw_entities(self):
         for name, entity in self.entities.items():
-            if name != self.player.name:
-                self.draw_entity(entity)
-
-        # The local head has its own animator; its body uses segment animators.
-        for segment in reversed(self.player.body):
-            self.draw_entity(segment)
-
-        self.player_animator.set_type(self.player.preferential_orientation())
-        position = (
-            self.plate_size * self.center_pos
-            + (self.player.position - self.position) * self.scale
-        )
-        surface = self.player_animator.get_surface()
-        if surface is not None:
-            self.surface.blit(
-                surface,
-                surface.get_rect(center=position.tuple),
-            )
+            self.draw_entity(entity)
 
     def get_surface(self):
         return self.surface
 
     def set_new_target_position(self, position: Position2):
         self.target_position = position
+
+    def set_position(self, position: Position2):
+        self.target_position = position.copy()
+        self.position = position.copy()
 
     def move_on(self) -> Position2:
         """Calculates the movement vector from the current position to the target position.
@@ -265,7 +252,7 @@ class Camera:
         # )
         # if self.target_position - self.position < self.save_zone:
         # print(self.target_position - self.position, self.save_zone)
-        move_on = self.target_position - self.position
+        move_on = (self.target_position - self.position) // 10
         return move_on
 
     def update_map(self):
@@ -282,7 +269,7 @@ class Camera:
         for i_pos in Position2(-1, -1) + (self.window_plate_size_range + Vector2(1, 1)):
             plate_position = self.position + (i_pos - self.center_pos) * Vector2(50, 50)
             try:
-                _, map_plate, height = self.player.__get_info_positon__(plate_position)
+                _, map_plate, height = self.get_info_positon(plate_position)
                 if first_plate is None:
                     first_plate = i_pos
                 end_plate = i_pos
@@ -365,9 +352,7 @@ class Camera:
         self.scale = self.plate_size.x / PLATE_SIZE
         self.center_pos = self.window_plate_size // 2
 
-        self.player_animator.set_scale(self.scale)
         self.__update_entities__()
-        self.scaled_collision = self.player.collision * self.scale
 
     def __update_entities__(self):
         """Updates the scale for all entities in the view.

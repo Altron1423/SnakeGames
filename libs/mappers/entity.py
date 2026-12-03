@@ -9,32 +9,21 @@ class EntityToClientMapper:
     """Mapper for entity data sent to the client."""
 
     @staticmethod
-    def dto_to_dict(dto: EntityToClientDTO) -> dict:
-        return {
-            "name": dto.name,
-            "id": dto.id,
-            "position": str(dto.position),
-            "orientation": str(dto.orientation),
-            "visual_action": dto.visual_action,
-            "body": (
-                [EntityToClientMapper.dto_to_dict(segment) for segment in dto.body]
-                if dto.body is not None
-                else None
-            ),
-        }
+    def dto_to_dict(dto: EntityToClientDTO) -> list:
+        return [
+            dto.name,
+            dto.id,
+            list(dto.position.tuple),
+            list(dto.orientation.tuple),
+            dto.color
+        ]
 
     @staticmethod
-    def dict_to_dto(data: dict) -> EntityToClientDTO:
-        body_data = data.get("body")
+    def dict_to_dto(data: list) -> EntityToClientDTO:
         return EntityToClientDTO(
-            name=data["name"],
-            id=data["id"],
-            position=Position2(data["position"]),
-            orientation=Vector2(data["orientation"]),
-            visual_action=data["visual_action"],
-            body=(
-                [EntityToClientMapper.dict_to_dto(segment) for segment in body_data]
-                if body_data is not None
-                else None
-            ),
+            name=data[0],
+            id=data[1],
+            position=Position2(data[2]),
+            orientation=Vector2(data[3]),
+            color=data[4]
         )

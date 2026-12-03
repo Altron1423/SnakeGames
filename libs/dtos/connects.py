@@ -74,12 +74,10 @@ class GameDataToClientDTO:
         map_block (str): Description or identifier of the map block.
         entities (list[EntityToClientDTO]): List of entities in the vicinity.
         player (ClientPlayerDTO): Player-specific information.
-        chunk_position (Position2): Position of the chunk.
         position (Position2): Position of the entity.
     """
     game_tick: int
     map_block: str
     entities: list[EntityToClientDTO]
     player: ClientPlayerDTO
-    chunk_position: Position2
     position: Position2

@@ -19,7 +19,7 @@ class ClientFruit(Fruit):
             bonus_type (str): The type of bonus this fruit provides. Defaults to "growth".
         """
         super().__init__(bonus_type)
-        self.animator = self.get_animator()
+        self.animator = entity_animator_loader.get_new(self.animator_name)
 
     def update_from_server(self, data: EntityToClientDTO):
         """Updates the fruit's state from server data.

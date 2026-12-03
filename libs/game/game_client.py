@@ -3,14 +3,15 @@ from typing import Callable, Generator, Any
 
 from .AI_worker import AIWorker
 from .entitys import ClientPlayer, ClientEnemy
-from .. import GameDataToClientDTO, GameDataToServerDTO, loger
+from .. import GameDataToClientDTO, GameDataToServerDTO, ClientPlayerDTO, loger
+from ..save import MapPlate, PLATE_SIZE, MapBlock
 from ..ticker import Ticker, MainTicker
+from ..math import Vector2, Position2
+from ..loaders import map_loader, map_block_loader
 from ..loaders.animator_loader import animator_loader, entity_animator_loader
-from ..loaders import map_loader
-from ..math import Vector2
+from ..loaders.entity_loader import player_loader
 from ..window.screen import Window
 from ..window.camera import Camera
-from ..loaders.entity_loader import player_loader
 
 L2 = 2 ** 0.5
 
@@ -28,6 +29,10 @@ class GameClient:
         action (str | None): Current player action.
     """
     camera: Camera
+    raw_camera_speed: Vector2
+    camera_speed: Vector2
+    camera_target_position: Position2
+
     ticker: Ticker
     game_tick: int
 
@@ -38,9 +43,10 @@ class GameClient:
     ]
     send_game_data: Callable[[GameDataToServerDTO], None]
     window: Window
+    map_block: MapBlock | None
 
-    player: ClientPlayer
-    entities: dict[str, ClientEnemy]
+    player: ClientPlayer | str
+    entities: dict[int, ClientEnemy]
 
     action: None | str = None
 
@@ -50,10 +56,13 @@ class GameClient:
         Args:
             player_name (str): The name of the player.
         """
-        self.player = ClientPlayer(player_name)
+        self.player = player_name
+        # self.player = None
         self.ticker = MainTicker
+        self.raw_camera_speed = Vector2()
+        self.camera_speed = Vector2()
+        self.camera_target_position = Position2()
         self.game_tick = 0
-        self.ai_worker = AIWorker(self.player)
 
         path_proj = Path.cwd()
         for dop_path in ("src/data", "dop_assets"):
@@ -67,6 +76,8 @@ class GameClient:
             player_loader.load_from_dir(path_player)
 
         self.entities = {}
+
+        self.map_block = None
 
         loger.status("GameMain loaded complete")
 
@@ -89,11 +100,22 @@ class GameClient:
         self.send_game_data = send_game_data
         self.window = window
 
-        default_player_animator = entity_animator_loader.get("player_animator")
-        default_player_animator.set_size(self.player.collision * 4)
-
-        self.camera = Camera(window, self.player, default_player_animator)
+        self.camera = Camera(window, self.__get_info_positon__)
+        self.camera.set_new_target_position(self.camera_target_position)
         self.camera.entities = self.entities
+
+    def __get_info_positon__(self, pos: Position2) -> tuple[Position2 | Vector2, MapPlate, int]:
+        """Helper method to get position info relative to the map structure.
+
+        Args:
+            pos (Position2, optional): The position to check. Defaults to self.position.
+
+        Returns:
+            tuple[Position2, MapPlate, int]: A tuple containing the position in plate,
+                                            the plate itself, and the height.
+        """
+        plate_position, map_plate, height = self.map_block.get_info_positon(pos)
+        return plate_position * PLATE_SIZE, map_plate, height
 
     def moving_to(self, direction: str):
         """Updates player's orientation based on direction input.
@@ -102,21 +124,21 @@ class GameClient:
             direction (str): The direction string (e.g., 'up_d', 'right_u').
         """
         if direction == "up_d" or direction == "down_u":
-            self.player.raw_orientation.z -= 1
+            self.raw_camera_speed.z -= 1
         elif direction == "up_u" or direction == "down_d":
-            self.player.raw_orientation.z += 1
+            self.raw_camera_speed.z += 1
         elif direction == "right_d" or direction == "left_u":
-            self.player.raw_orientation.x += 1
+            self.raw_camera_speed.x += 1
         elif direction == "right_u" or direction == "left_d":
-            self.player.raw_orientation.x -= 1
+            self.raw_camera_speed.x -= 1
 
-        if self.player.raw_orientation.x != 0 and self.player.raw_orientation.z != 0:
-            self.player.orientation = Vector2(
-                round(self.player.raw_orientation.x / L2, 3),
-                round(self.player.raw_orientation.z / L2, 3)
+        if self.raw_camera_speed.x != 0 and self.raw_camera_speed.z != 0:
+            self.camera_speed = Vector2(
+                round(self.raw_camera_speed.x / L2, 3),
+                round(self.raw_camera_speed.z / L2, 3)
             )
         else:
-            self.player.orientation = self.player.raw_orientation
+            self.camera_speed = self.raw_camera_speed
 
     def start(self):
         """Starts the game client loop.
@@ -127,8 +149,11 @@ class GameClient:
     def draw(self):
         """Renders the current view.
         """
-        if self.player.map_block is not None:
-            self.camera.set_new_target_position(self.player.position)
+        if self.map_block is not None:
+            new_pos = self.camera_target_position + self.camera_speed * 8
+            if new_pos in self.map_block.size_coordinate:
+                self.camera_target_position = new_pos
+            self.camera.set_new_target_position(self.camera_target_position)
             self.camera.update()
             self.window.add_task_draw(1, (self.camera.get_surface(), (0, 0)))
 
@@ -140,8 +165,8 @@ class GameClient:
         """
         names = list(self.entities.keys())
         for entity in entities:
-            if entity.id == self.player.id:
-                continue
+            # if entity.id == self.player.id:
+            #     continue
             ent = self.entities.get(entity.id)
             if ent is None:
                 ent = ClientEnemy(entity.id)
@@ -150,30 +175,56 @@ class GameClient:
             else:
                 names.remove(entity.id)
             ent.update_from_server(entity)
+            self.map_block.add_enemy(ent)
         for name in names:
+            self.map_block.remove_enemy(self.entities[name])
             self.entities.pop(name)
+
+    def update_player(self, player_data: ClientPlayerDTO, map_block, position: Position2):
+        was_create = False
+        if type(self.player) is str:
+            loger.status("Player: init on client")
+            self.player = ClientPlayer(self.player)
+            was_create = True
+        self.player.get_data_from_server(player_data)
+        self.player.position = position
+        self.player.map_block = self.map_block
+
+        if was_create:
+            self.camera_target_position = self.player.position
+            self.camera.set_position(self.camera_target_position)
+            self.ai_worker = AIWorker(self.player)
+            self.ai_worker.map_block = self.map_block
+            loger.status("Dop structure was initing after player init.")
 
     def main(self):
         """The main game loop iteration.
         """
         if self.ticker % 2:
-            dto = self.player.data_to_server()
-            dto.action = self.action
-            self.action = None
-
+            if type(self.player) is not str:
+                dto = self.player.data_to_server()
+                dto.action = self.action
+                self.action = None
+            else:
+                dto = GameDataToServerDTO(
+                    game_tick=0,
+                    move=Vector2(),
+                    action=None,
+                )
             self.send_game_data(dto)
 
             for act in self.get_data_from_server():
-                self.player.get_data_from_server(act.player)
+                if self.map_block is None or self.map_block.name != act.map_block:
+                    self.map_block = map_block_loader.get(act.map_block)
+                    if type(self.player) is not str:
+                        self.ai_worker.map_block = self.map_block
                 self.update_entities(act.entities)
+                self.update_player(act.player, act.map_block, act.position)
                 if act.game_tick > self.game_tick:
-                    if self.player.map_block is not None:
+                    if act.map_block is not None:
                         self.ai_worker.run()
                         self.action = "select"
                         self.game_tick = act.game_tick
-                # self.camera.entities = act.entities
-                # if len(act.entities) > 1:
-                #     print(act.entities[1:])
 
         self.draw()
 

@@ -9,7 +9,6 @@ class ClientPlayer(Player):
     """Client-side player state and input handling."""
 
     entity_type: str = "ClientPlayer"
-    body: list[ClientEnemy]
 
     def __init__(self, player_name: str):
         super().__init__()
@@ -21,15 +20,11 @@ class ClientPlayer(Player):
     def preferential_orientation(self) -> str:
         return f"{self.type_action}_{self.direction_view}"
 
-    def get_data_from_server(self, dto: ClientPlayerDTO):
+    def get_data_from_server(self, dto: ClientPlayerDTO): # , entity_data: ClientEnemy):
         self.name = dto.name
         self.id = dto.id
-        self.position = dto.position
-        self.orientation = dto.orientation
         self.xp = dto.xp
         self.lvl = dto.lvl
-        self.map_block = map_block_loader.get(dto.map_block)
-        self.body = ClientEnemy.update_segments(self.body, dto.body)
 
     def data_to_server(self) -> GameDataToServerDTO:
         return GameDataToServerDTO(

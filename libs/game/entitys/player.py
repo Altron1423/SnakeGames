@@ -18,6 +18,7 @@ class Player(Entity):
     free_moving: bool = False
     last_game_tick: int = 0
     last_input_game_tick: int = -1
+    color: str
 
     body: list[SnakeSegment]
 
@@ -31,6 +32,7 @@ class Player(Entity):
         self.last_game_tick = 0
         self.last_input_game_tick = -1
         self.was_selected = False
+        self.color = "green"
 
     def _create_segment(
         self,
@@ -38,13 +40,13 @@ class Player(Entity):
         orientation: Vector2,
     ) -> SnakeSegment:
         """Creates a body entity attached to this player's map block."""
-        segment = SnakeSegment(position, orientation)
+        segment = SnakeSegment(position, orientation, self.color)
         segment.map_block = self.map_block
-        if self.name is not None:
-            segment.name = f"{self.name}_segment_{segment.id}"
+        # if self.name is not None:
+        #     segment.name = f"{self.name}_segment_{segment.id}"
         return segment
 
-    def set_default(self, name: str, spawn_position: Position2):
+    def set_default(self, name: str, spawn_position: Position2) -> list[SnakeSegment]:
         """Initializes the head and creates the remaining starting segments."""
         self.name = name
         self.position = spawn_position.copy()
@@ -55,14 +57,12 @@ class Player(Entity):
 
         self.body = [
             self._create_segment(
-                Position2(
-                    self.position.x - self.orientation.x * self.speed * index,
-                    self.position.z - self.orientation.z * self.speed * index,
-                ),
+                self.position - self.orientation * self.speed * index,
                 self.orientation,
             )
             for index in range(1, self.INITIAL_LENGTH)
         ]
+        return self.body
 
     def set_changes_from_client(
         self,
@@ -121,6 +121,7 @@ class Player(Entity):
 
         move_result, collected_fruit = self.__move_plate__()
         if move_result < 0:
+            print("KABOOM!!", self.name, collected_fruit)
             return
 
         for index, segment in enumerate(self.body):
@@ -162,10 +163,9 @@ class Player(Entity):
         """Builds the full state sent to this player's client."""
         return GameDataToClientDTO(
             game_tick=game_tick,
-            map_block="",
+            map_block=self.map_block.name,
             entities=self.map_block.get_entity_dto(),
             player=self.__player_data__,
-            chunk_position=Position2(0, 0),
             position=self.position,
         )
 
@@ -176,8 +176,7 @@ class Player(Entity):
             id=self.id,
             position=self.position,
             orientation=self.orientation,
-            visual_action="walk",
-            body=[segment.get_light_data() for segment in self.body],
+            color=self.color,
         )
 
     def disconnect(self):
@@ -203,12 +202,8 @@ class Player(Entity):
         return ClientPlayerDTO(
             name=self.name,
             id=self.id,
-            position=self.position,
-            orientation=self.orientation,
             xp=self.xp,
             lvl=self.lvl,
-            map_block=self.map_block.name,
-            body=[segment.get_light_data() for segment in self.body],
         )
 
     def __copy__(self) -> "Player":

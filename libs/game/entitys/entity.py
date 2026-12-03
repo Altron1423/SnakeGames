@@ -108,11 +108,11 @@ class Entity:
             EntityToClientDTO: The DTO containing entity light data.
         """
         return EntityToClientDTO(
-            self.name,
-            self.id,
-            self.position,
-            self.orientation,
-            "idle"
+            name=self.name,
+            id=self.id,
+            position=self.position,
+            orientation=self.orientation,
+            color=self.color
         )
 
     @classmethod

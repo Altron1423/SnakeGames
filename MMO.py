@@ -203,6 +203,7 @@ class App(Application):
             self.connector.close()
         if self.server_game:
             self.server_game.saving()
+        self.run_game = False
         super().exit()
 
 

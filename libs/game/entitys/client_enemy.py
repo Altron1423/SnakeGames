@@ -15,7 +15,7 @@ class ClientEnemy(Enemy):
     scaled_collision: Vector2
     last_direction_view: str
     animator: EntityAnimator | None
-    body: list[ClientEnemy]
+    color: str
 
     def __init__(self, player_name: str):
         super().__init__()
@@ -23,7 +23,7 @@ class ClientEnemy(Enemy):
         self.animator = entity_animator_loader.get_new("player_animator")
         self.last_direction_view = "down"
         self.scaled_collision = self.collision * 1
-        self.body = []
+        self.color = None
 
     @staticmethod
     def update_segments(
@@ -50,9 +50,8 @@ class ClientEnemy(Enemy):
         self.id = data.id
         self.name = data.name
         self.position = data.position
-        self.health = getattr(data, "health", None)
         self.orientation = data.orientation
-        self.body = self.update_segments(self.body, data.body)
+        self.color = data.color
 
         if self.animator is not None:
             self.animator.set_type(self.preferential_orientation)

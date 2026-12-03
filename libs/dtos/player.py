@@ -19,9 +19,5 @@ class ClientPlayerDTO:
     """State of the local player sent from the server to the client."""
     name: str
     id: int
-    position: Position2
-    orientation: Vector2
     xp: "ProgressBar"
     lvl: int
-    map_block: str
-    body: list[EntityToClientDTO] = field(default_factory=list)

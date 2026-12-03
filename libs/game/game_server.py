@@ -6,7 +6,7 @@ from libs.math import Position2
 from . import GameStartException
 from libs.save import SaveFull
 from libs.generators import SaveCreateTest
-from .entitys import Player, Enemy
+from .entitys import Player, Enemy, Entity
 from .. import GameDataToClientDTO, GameDataToServerDTO
 from ..Loger import loger
 from ..loaders.entity_loader import player_loader
@@ -83,7 +83,8 @@ class GameServer:
         """
         player = player_loader.get_new("human")
         player.transition_to(self.save.spawn_map_block)
-        player.set_default(name, self.save.spawn_position + Position2(PLATE_SIZE, PLATE_SIZE) // 2)
+        for segment in player.set_default(name, self.save.spawn_position + Position2(PLATE_SIZE, PLATE_SIZE) // 2):
+            self.register_entity_in_world(segment)
         self.load_players[name] = player
         return player
 
@@ -126,7 +127,7 @@ class GameServer:
 
     def main(self):
         """The main server loop iteration."""
-        if self.ticker % 180 and not self.pause:
+        if self.ticker % 7 and not self.pause:
             self.game_tick += 1
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
@@ -139,7 +140,6 @@ class GameServer:
                 self.pause = not self.pause
             elif act.action == "1":
                 self.summon_enemyTESTING(player)
-
             self.send_to_user(
                 player.get_data_for_client(self.game_tick),
                 user_name
@@ -161,3 +161,10 @@ class GameServer:
         enemy = Enemy()
         enemy.position = player.position + 0
         player.map_block.add_enemy(enemy)
+
+    def register_entity_in_world(self, entity: Entity) -> None:
+        """Registers an entity in the world.
+        Args:
+            entity (Entity): The entity to register.
+        """
+        entity.map_block.add_enemy(entity)

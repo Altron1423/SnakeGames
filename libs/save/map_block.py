@@ -185,6 +185,15 @@ class MapBlock:
         enemy.map_block = self
         self.enemies.append(enemy)
 
+    def remove_enemy(self, enemy: "Enemy"):
+        """Adds an enemy to the block.
+
+        Args:
+            enemy ("Enemy"): The enemy instance to add.
+        """
+        enemy.map_block = None
+        self.enemies.remove(enemy)
+
     def create_fruit(self):
         """Crates a fruit in the block."""
         x = self.generator_x(0, self.size.x)

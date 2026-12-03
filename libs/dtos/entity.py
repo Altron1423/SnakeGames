@@ -13,5 +13,4 @@ class EntityToClientDTO:
     id: int
     position: Position2
     orientation: Vector2
-    visual_action: str
-    body: list[EntityToClientDTO] | None = None
+    color: str

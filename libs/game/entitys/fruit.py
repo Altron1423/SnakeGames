@@ -34,11 +34,3 @@ class Fruit(Item):
         self.bonus_type = bonus_type
         self.scored = BONUS_SCORE_MAP.get(bonus_type, 100)
         self.animator_name = BONUS_TEXTURE_MAP.get(bonus_type, "fruit_growth")
-
-    def get_animator(self) -> EntityAnimator | None:
-        """Retrieves the animator for this fruit's visual representation.
-
-        Returns:
-            EntityAnimator | None: The animator object if found, otherwise None.
-        """
-        return entity_animator_loader.get_new(self.animator_name)

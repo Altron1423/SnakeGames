@@ -11,6 +11,7 @@
     "stone_forest_tile_map": "src/data/images/TileStone.png",
     "walk_player": "src/data/images/player_walk.png",
     "idle_player": "src/data/images/player_idle.png",
+    "fruit_growth": "src/data/images/fruit_growth.png",
 
     "button_texture_1": "src/data/images/button_texture_1.png",
     "button_texture_2": "src/data/images/button_texture_2.png",

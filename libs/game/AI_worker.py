@@ -85,24 +85,26 @@ class Snake:
 
 class Map:
     snake: Snake
-    caching_position: dict[tuple[int, int], PositionData]
+    map_block: MapBlock
+    caching_positions: dict[tuple[int, int], PositionData]
+    caching_plate_position: Position2 | None
 
     def __init__(self, snake: Snake) -> None:
         self.snake = snake
-        self.caching_position = {}
+        self.caching_positions = {}
 
     def position_data(self, x, y):
-        data = self.caching_position.get((x, y))
+        data = self.caching_positions.get((x, y))
         if data is not None:
             return data
         p = Position2(
             self.rotate(x, y)
         )
-        p += self.position // PLATE_SIZE
+        p += self.plate_position
         try:
             pos, plate, height = self.map_block.get_info_positon(abs_plate_position=p)
             pd = PositionData(plate, height)
-            self.caching_position[(x, y)] = pd
+            self.caching_positions[(x, y)] = pd
             return pd
         except ValueError:
             return None
@@ -112,11 +114,14 @@ class Map:
         return self.position_data(x, y)
 
     def clear(self):
-        self.caching_position = {}
+        self.caching_positions = {}
+        self.caching_plate_position = None
 
     @property
-    def map_block(self) -> MapBlock:
-        return self.snake.player.map_block
+    def plate_position(self) -> Position2:
+        if self.caching_plate_position is None:
+            self.caching_plate_position = self.position // PLATE_SIZE
+        return self.caching_plate_position
 
     @property
     def rotate(self) -> Callable[[int, int], tuple[int, int]]:
@@ -148,3 +153,11 @@ class AIWorker:
         self.map.clear()
         self.function(self.snake, self.map)
         self.snake.apply()
+
+    @property
+    def map_block(self) -> MapBlock:
+        return self.map.map_block
+
+    @map_block.setter
+    def map_block(self, map_block: MapBlock) -> None:
+        self.map.map_block = map_block

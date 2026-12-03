@@ -9,8 +9,6 @@ from socket import (
     socket, AF_INET, SOCK_DGRAM
 )
 
-CHUNK = 64 * 1024
-
 class AddressChecker:
     """Handles network address checking.
 
@@ -166,7 +164,7 @@ class SocConnector:
         """
         if type(raw_message) == bytes:
             raw_message = raw_message.decode()
-        # loger.log(f"{raw_message=}")
+        loger.log(f"{raw_message=}")
         # last = raw_message.find(">")
         last = -1
         if len(raw_message) and raw_message[0] == '<' and raw_message[last] == '>':
@@ -198,4 +196,4 @@ class SocConnector:
         Returns:
             bytes: Received raw bytes.
         """
-        return self.main_socket.recv(1024)
+        return self.main_socket.recv(2048)
