@@ -9,6 +9,7 @@ from libs.math import Position2, Vector2
 class EntityToClientDTO:
     """Data for an entity sent to a client, including optional child segments."""
 
+    class_type: str
     name: str
     id: int
     position: Position2

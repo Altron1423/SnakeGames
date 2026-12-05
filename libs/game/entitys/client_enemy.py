@@ -20,7 +20,7 @@ class ClientEnemy(Enemy):
     def __init__(self, player_name: str):
         super().__init__()
         self.player_name = player_name
-        self.animator = entity_animator_loader.get_new("player_animator")
+        self.animator = entity_animator_loader.get_new("snake_segment_animator")#"player_animator")
         self.last_direction_view = "down"
         self.scaled_collision = self.collision * 1
         self.color = None
@@ -63,18 +63,19 @@ class ClientEnemy(Enemy):
 
     @property
     def preferential_orientation(self) -> str:
+        return self.direction_view
         return f"{self.type_action}_{self.direction_view}"
 
     @property
     def direction_view(self) -> str:
         if self.orientation.x > 0:
-            self.last_direction_view = "right"
+            self.last_direction_view = "r"#"right"
         elif self.orientation.x < 0:
-            self.last_direction_view = "left"
+            self.last_direction_view = "l"#"left"
         elif self.orientation.z > 0:
-            self.last_direction_view = "down"
+            self.last_direction_view = "d"#"down"
         elif self.orientation.z < 0:
-            self.last_direction_view = "up"
+            self.last_direction_view = "u"#"up"
         return self.last_direction_view
 
     @property

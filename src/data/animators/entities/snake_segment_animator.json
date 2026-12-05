@@ -1,0 +1,83 @@
+{
+  "type": "entity_animator",
+  "data": {
+    "name": "snake_segment_animator",
+    "size": "<Size:32,32>",
+    "animation_pack": {
+      "r": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 0
+      },
+      "d": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 1
+      },
+      "l": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 3,
+        "line": 2
+      },
+      "u": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 3
+      },
+
+      "r_l": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 4
+      },
+      "d_l": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 5
+      },
+      "l_l": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 3,
+        "line": 6
+      },
+      "u_l": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 7
+      },
+
+      "r_r": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 1
+      },
+      "d_r": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 9
+      },
+      "l_r": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 3,
+        "line": 10
+      },
+      "u_r": {
+        "texture": "snake_segment",
+        "length": 1,
+        "speed": 10,
+        "line": 11
+      }
+    }
+  }
+}

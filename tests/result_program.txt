@@ -1,6 +1,6 @@
 
 Grass = 1
-Wool = 2
+Wall = 2
 Fruit = 3
 
 def run(snake, map):
@@ -9,12 +9,13 @@ def run(snake, map):
     return
     snake.Left()
     return
-    map.TypeBlock()
+    map.PosInfo()
     Wool
     Grass
     Fruit
     snake_u = "TOP"
-    if map.TypeBlock(0, 1) == Wool:
+    if map.PosInfo(0, 1) == Wool:
         snake.Right()
         return
     (print(1))
+    ...

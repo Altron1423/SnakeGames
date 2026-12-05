@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Callable, Generator, Any
 
 from .AI_worker import AIWorker
-from .entitys import ClientPlayer, ClientEnemy
+from .entitys import ClientPlayer, ClientEnemy, ClientFruit
 from .. import GameDataToClientDTO, GameDataToServerDTO, ClientPlayerDTO, loger
 from ..save import MapPlate, PLATE_SIZE, MapBlock
 from ..ticker import Ticker, MainTicker
@@ -165,11 +165,16 @@ class GameClient:
         """
         names = list(self.entities.keys())
         for entity in entities:
-            # if entity.id == self.player.id:
-            #     continue
             ent = self.entities.get(entity.id)
             if ent is None:
-                ent = ClientEnemy(entity.id)
+                if entity.class_type == "Player":
+                    ent = ClientEnemy(entity.name)
+                elif entity.class_type == "Fruit":
+                    ent = ClientFruit(entity.color)
+                elif entity.class_type == "SnakeSegment":
+                    ent = ClientEnemy(entity.id)
+                else:
+                    raise Exception(f"class <{entity.class_type=}> type not supported")
                 self.entities[entity.id] = ent
                 self.camera.was_new = True
             else:

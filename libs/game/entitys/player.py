@@ -172,6 +172,7 @@ class Player(Entity):
     def get_light_data(self) -> EntityToClientDTO:
         """Provides this player and its segment entities to other clients."""
         return EntityToClientDTO(
+            class_type=self.entity_type,
             name=self.name,
             id=self.id,
             position=self.position,

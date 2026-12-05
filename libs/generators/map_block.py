@@ -1,4 +1,4 @@
-from libs import MapBlock
+from libs import MapBlock, PLATE_SIZE
 from libs.math import Position2
 
 
@@ -31,7 +31,7 @@ class MapBlockGenerator:
             if chunk:
                 for i in chunk.size:
                     if chunk.get_plate(i).type == "spawn":
-                        spawn_position = i * 50
+                        spawn_position = i * PLATE_SIZE
                         break
             # print(chunk, position)
             # if chunk:

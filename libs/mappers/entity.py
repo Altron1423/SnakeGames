@@ -11,6 +11,7 @@ class EntityToClientMapper:
     @staticmethod
     def dto_to_dict(dto: EntityToClientDTO) -> list:
         return [
+            dto.class_type,
             dto.name,
             dto.id,
             list(dto.position.tuple),
@@ -21,9 +22,10 @@ class EntityToClientMapper:
     @staticmethod
     def dict_to_dto(data: list) -> EntityToClientDTO:
         return EntityToClientDTO(
-            name=data[0],
-            id=data[1],
-            position=Position2(data[2]),
-            orientation=Vector2(data[3]),
-            color=data[4]
+            class_type=data[0],
+            name=data[1],
+            id=data[2],
+            position=Position2(data[3]),
+            orientation=Vector2(data[4]),
+            color=data[5]
         )

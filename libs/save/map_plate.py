@@ -1,6 +1,8 @@
 from libs.math import Position2
 
-PLATE_SIZE = 50
+PLATE_SIZE = 32
+PLATE_SIZE_V = Position2(PLATE_SIZE, PLATE_SIZE)
+HALF_PLATE_SIZE_V = PLATE_SIZE_V // 2
 
 class MapPlate:
     """Represents a plate in a map chunk.

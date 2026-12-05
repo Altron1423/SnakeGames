@@ -164,7 +164,7 @@ class SocConnector:
         """
         if type(raw_message) == bytes:
             raw_message = raw_message.decode()
-        loger.log(f"{raw_message=}")
+        # loger.log(f"{raw_message=}")
         # last = raw_message.find(">")
         last = -1
         if len(raw_message) and raw_message[0] == '<' and raw_message[last] == '>':

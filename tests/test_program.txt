@@ -2,7 +2,7 @@ import os
 Right()
 Left()
 
-TypeBlock()
+PosInfo()
    # переменные
 Wool # Стена
 Grass # Трава
@@ -10,7 +10,7 @@ Fruit # Фрукт
 
 snake = "TOP"
 # Условие
-if TypeBlock(0, 1) == Wool:
+if PosInfo(0, 1) == Wool:
     Right()
 
 exec(print(1))

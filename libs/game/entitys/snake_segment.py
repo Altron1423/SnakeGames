@@ -34,6 +34,7 @@ class SnakeSegment(Entity):
             EntityToClientDTO: The DTO containing entity light data.
         """
         return EntityToClientDTO(
+            class_type=self.entity_type,
             name=self.name,
             id=self.id,
             position=self.position,

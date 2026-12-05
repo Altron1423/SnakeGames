@@ -1,12 +1,11 @@
 from typing import Callable, Generator, Any
 
-from libs import PLATE_SIZE
 from libs.ticker import Ticker, MainTicker
 from libs.math import Position2
 from . import GameStartException
-from libs.save import SaveFull
+from libs.save import SaveFull, MapBlock, PLATE_SIZE
 from libs.generators import SaveCreateTest
-from .entitys import Player, Enemy, Entity
+from .entitys import Player, Enemy, Entity, Fruit
 from .. import GameDataToClientDTO, GameDataToServerDTO
 from ..Loger import loger
 from ..loaders.entity_loader import player_loader
@@ -23,6 +22,7 @@ class GameServer:
         players_in_game (dict[str, Player]): Dictionary of players currently in the game.
     """
     save: SaveFull
+    map_block: MapBlock
     get_user_action:  Callable[
         [], Generator[
             tuple[GameDataToServerDTO, str],
@@ -123,17 +123,23 @@ class GameServer:
         """
         if not self.save:
             raise GameStartException()
+        self.map_block = self.save.spawn_map_block
         loger.status("GameMain started")
 
     def main(self):
         """The main server loop iteration."""
         if self.ticker % 7 and not self.pause:
             self.game_tick += 1
+            if self.game_tick % 50 == 0 and not self.pause:
+                was_create = self.map_block.add_fruit(Fruit("fruits"))
+                loger.log(f"create fruit {was_create=}")
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
             # loger.log(f"Server {user_name=} act.move={act.move}")
 
             player.set_changes_from_client(act, self.game_tick)
+
+
             if not self.pause:
                 player.update(self.game_tick)
             if act.action == "re_pause":

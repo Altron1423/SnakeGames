@@ -1,5 +1,7 @@
+from random import randint
+
 from libs.math import Position2, Size2
-from .map_plate import MapPlate
+from .map_plate import MapPlate, PLATE_SIZE, PLATE_SIZE_V, HALF_PLATE_SIZE_V
 
 class MapChunk:
     """Represents a chunk of the map within a MapBlock.
@@ -118,7 +120,7 @@ class MapChunk:
         """Gets max amount of fruits in the chunk."""
         return self._fruits_limit
 
-    def add_fruit(self, fruit) -> None:
+    def add_fruit(self, fruit, position_chunk) -> None:
         """Adds a fruit to the chunk.
         Args:
             fruit (): The fruit to add.
@@ -126,6 +128,15 @@ class MapChunk:
         if len(self._fruits) == self._fruits_limit:
             raise
         self._fruits.append(fruit)
+        position_start = position_chunk * self.size * PLATE_SIZE
+        # print("MapChunk: chunk start on", position_start)
+        random_position_on_chunk = Position2(
+            randint(0, self.size.x - 1),
+            randint(0, self.size.z - 1)
+        )
+        position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
+        # print("MapChunk: position on chunk", position_on_chunk)
+        fruit.position = position_start + position_on_chunk
 
     def __str__(self) -> str:
         """Returns a string representation of the chunk.

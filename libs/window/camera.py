@@ -3,7 +3,7 @@ import pygame as pg
 from typing import Callable
 
 from .screen import Window
-from .. import MapPlate, PLATE_SIZE
+from .. import MapPlate, PLATE_SIZE, PLATE_SIZE_V
 from ..game import ClientEnemy
 from libs.animator_controller.entity_animator import EntityAnimator
 from ..loaders.image_loader import image_loader
@@ -202,11 +202,11 @@ class Camera:
 
     def _draw_animated_entity(self, entity: ClientEnemy):
         """Draws one client entity using its own EntityAnimator."""
-        entity.set_scale(self.scale)
+        # entity.set_scale(self.scale)
         if entity.animator is None:
             return
 
-        entity.animator.set_type(entity.preferential_orientation)
+        # entity.animator.set_type(entity.preferential_orientation)
         position = (
             self.plate_size * self.center_pos
             + (entity.position - self.position) * self.scale
@@ -217,6 +217,14 @@ class Camera:
                 surface,
                 surface.get_rect(center=position.tuple),
             )
+
+            # _rect = (
+            #     *position.tuple,
+            #     *surface.get_size()
+            # )
+            # _rect = surface.get_rect(center=position.tuple)
+            # pg.draw.rect(self.surface, (0, 255, 0),
+            #              _rect, 5)
 
     def draw_entity(self, entity: ClientEnemy):
         """Draws a remote entity and each of its body segment entities."""
@@ -267,7 +275,7 @@ class Camera:
         end_plate = None
 
         for i_pos in Position2(-1, -1) + (self.window_plate_size_range + Vector2(1, 1)):
-            plate_position = self.position + (i_pos - self.center_pos) * Vector2(50, 50)
+            plate_position = self.position + (i_pos - self.center_pos) * PLATE_SIZE_V
             try:
                 _, map_plate, height = self.get_info_positon(plate_position)
                 if first_plate is None:

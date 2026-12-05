@@ -68,7 +68,7 @@ class Entity:
         self.speed = 8
 
         collision = 46
-        self.collision = Vector2(collision // 2, collision // 2)
+        self.collision = Vector2(collision, collision) // 2
         self.step_height = 10
 
     def add_xp(self, xp: int) -> None:
@@ -108,6 +108,7 @@ class Entity:
             EntityToClientDTO: The DTO containing entity light data.
         """
         return EntityToClientDTO(
+            class_type=self.entity_type,
             name=self.name,
             id=self.id,
             position=self.position,

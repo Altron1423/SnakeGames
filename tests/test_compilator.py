@@ -23,7 +23,7 @@ def run(snake, map):
     return
     snake.Left()
     return
-    map.TypeBlock()
+    map.PosInfo()
     Wool
     Grass
     Fruit
@@ -31,7 +31,8 @@ def run(snake, map):
     if map.PosInfo(0, 1) == Wool:
         snake.Right()
         return
-    (print(1))""")  # add assertion here
+    (print(1))
+    ...""")  # add assertion here
 
 
 if __name__ == '__main__':

@@ -194,18 +194,19 @@ class MapBlock:
         enemy.map_block = None
         self.enemies.remove(enemy)
 
-    def create_fruit(self):
+    def add_fruit(self, fruit) -> bool:
         """Crates a fruit in the block."""
-        x = self.generator_x(0, self.size.x)
-        z = self.generator_y(0, self.size.z)
-        fruit = ""
+        x = self.generator_x(0, self.size.x-1)
+        z = self.generator_y(0, self.size.z-1)
 
         fined = False
         chunk_position = Position2(x, z)
         chunk = self.get_chunk(chunk_position)
-        for i in range(5):
+        position_select_chunk = chunk_position.copy()
+        for _ in range(5):
             if chunk.get_fruit_count < chunk.get_fruit_limit:
                 fined = True
+                # print("MapBlock create fruit on", chunk_position)
             else:
                 mnc: MapChunk | None = None
                 for p_raw in [
@@ -217,15 +218,15 @@ class MapBlock:
                     p = chunk_position + p_raw
                     if p in self.size:
                         nc = self.get_chunk(p)
-                        if mnc is None:
+                        if mnc is None or nc.get_fruit_count < mnc.get_fruit_count:
                             mnc = nc
-                        elif nc.get_fruit_count < mnc.get_fruit_count:
-                            mnc = nc
+                            position_select_chunk = p
                 chunk = mnc
             if fined:
-                chunk.add_fruit(fruit)
-                # self.add_enemy(fruit)
+                chunk.add_fruit(fruit, position_select_chunk)
+                self.add_enemy(fruit)
                 break
+        return fined
 
     def get_info_positon(
             self,
