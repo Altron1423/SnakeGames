@@ -39,7 +39,7 @@ class Entity:
     lvl: int
 
     map_block: MapBlock | None = None
-    position: Position2
+    _position: Position2
     orientation: Vector2
     speed_control: float
     speed: float
@@ -47,6 +47,7 @@ class Entity:
 
     collision: Vector2
     step_height: int
+    _was_initing: bool
 
     def __init__(self):
         """Initializes a new Entity instance with default values."""
@@ -62,7 +63,7 @@ class Entity:
         self.xp_boost = 1
         self.lvl = 1
 
-        self.position = Position2()
+        self._position = Position2()
         self.orientation = Vector2(0, 0)
         self.speed_control = 1
         self.speed = 8
@@ -70,6 +71,7 @@ class Entity:
         collision = 46
         self.collision = Vector2(collision, collision) // 2
         self.step_height = 10
+        self._was_initing = False
 
     def add_xp(self, xp: int) -> None:
         """Adds experience points to the entity.
@@ -83,23 +85,43 @@ class Entity:
         """Updates the entity's state, including attributes and movement."""
         self.__move__()
 
+    def set_default(self, name: str, map_block: MapBlock, position: Position2):
+        """Initializes the head and creates the remaining starting segments."""
+        try:
+            self._was_initing = True
+            self.name = name
+            self.transition_to(map_block)
+            self.__move_on_positions__(position)
+            self.orientation = Vector2(1, 0)
+        except Exception as exc:
+            self._was_initing = False
+            raise exc
+        return self
+
+
     def transition_to(self, map_block: MapBlock):
         """Transitions the entity to a new map block.
 
         Args:
             map_block (MapBlock): The target map block.
         """
+        if not self._was_initing:
+            raise
+        if self.map_block == map_block:
+            return
         if self.map_block is not None:
             self.transition_from()
-        self.map_block = map_block
-        map_block.players_in_game.append(self)
-        self.map_block.players[self.name] = self
-        self.position = Position2(150, 150)
 
-    def transition_from(self):
+        map_block.add_entity(self)
+
+    def transition_from(self) -> bool:
         """Removes the entity from the current map block."""
-        self.map_block.players_in_game.remove(self)
-        self.map_block.players.pop(self.name)
+        if not self._was_initing:
+            raise
+        if self.map_block is None:
+            return False
+        self.map_block.remove_entity(self)
+        return True
 
     def get_light_data(self) -> EntityToClientDTO:
         """Retrieves data for light calculation.
@@ -127,7 +149,6 @@ class Entity:
             Entity: The loaded entity instance.
         """
         entity = cls()
-        entity.race = dto.race
         entity.xp.set_limit(dto.to_first_lvlup)
         entity.raising_xp = dto.raising_xp
         entity.xp_boost = dto.xp_boost
@@ -136,11 +157,15 @@ class Entity:
 
     def __move__(self):
         """Handles entity movement and collision detection."""
+        if not self._was_initing:
+            raise
         if self.free_moving:
             self.__move_free__()
 
     def __move_plate__(self) -> tuple[int, Entity | None]:
         """Moves the entity by one plate and reports a collected fruit."""
+        if not self._was_initing:
+            raise
         move_on = self.orientation * self.speed
         _, _, start_height = self.__get_info_positon__(self.position)
         new_position = self.position + move_on
@@ -162,7 +187,7 @@ class Entity:
                 break
 
         # The entity must enter the fruit's cell before the caller handles it.
-        self.position = new_position
+        self.__move_on_positions__(new_position)
         if entity_interact is not None:
             return 1, entity_interact
         return 0, None
@@ -170,6 +195,8 @@ class Entity:
 
     def __move_free__(self):
         """Свободно движение без привязки к сетке клеток"""
+        if not self._was_initing:
+            raise
         move_on = self.orientation * self.speed * self.speed_control
         _, start_plate, start_heigh = self.__get_info_positon__(self.position)
         for i in (Vector2(1, 0), Vector2(0, 1)):
@@ -197,7 +224,20 @@ class Entity:
                     if move_on_1d.x > 0 or move_on_1d.z > 0:
                         move_on_1d -= collision
                     break
-            self.position += move_on_1d
+
+            self.__move_on_positions__(self.position + move_on_1d)
+
+    def __move_on_positions__(self, position: Position2):
+        if not self._was_initing:
+            raise
+        if (data := self.__get_info_positon__(self.position)) is not None:
+            _, now_plate, _ = data
+            now_plate.remove_entity(self)
+
+        if (data := self.__get_info_positon__(position) )is not None:
+            _, new_plate, _ = data
+            new_plate.add_entity(self)
+        self._position.set(position)# = position
 
     def __get_info_positon__(self, pos: Position2 = None) -> tuple[Position2 | Vector2, MapPlate, int]:
         """Helper method to get position info relative to the map structure.
@@ -211,7 +251,11 @@ class Entity:
         """
         if pos is None:
             pos = self.position
-        plate_position, map_plate, height = self.map_block.get_info_positon(pos)
+        try:
+            plate_position, map_plate, height = self.map_block.get_info_positon(pos)
+        except AttributeError as err:
+            print("Entity __get_info_positon__", err, self.map_block, self)
+            raise err
         return plate_position * PLATE_SIZE, map_plate, height
 
     def __lvl_up__(self) -> None:
@@ -233,8 +277,16 @@ class Entity:
         to.xp = self.xp.__copy__()
         to.raising_xp = self.raising_xp
         to.lvl = self.lvl
-        to.position = self.position
-        to.orientation = self.orientation
+        to._position = self.position.copy()
+        to.orientation = self.orientation.copy()
         to.speed = self.speed
 
         return to
+
+    @property
+    def position(self) -> Position2:
+        """The position of the entity.
+        Returns:
+            Position2: The position of the entity.
+        """
+        return self._position.copy()

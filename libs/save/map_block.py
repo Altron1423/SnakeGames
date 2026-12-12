@@ -41,6 +41,7 @@ class MapBlock:
     entities_ranges: dict[tuple[str, str], int]
     generator_x:     Callable[[int, int], int]
     generator_y:     Callable[[int, int], int]
+    fruits_on_chunk: dict[int, Position2]
 
     def __init__(self, size: Size2, name: str):
         """Initializes a new MapBlock instance.
@@ -51,6 +52,7 @@ class MapBlock:
         """
         self.size = size
         self.size_chunk = None
+        self.size_coordinate = Size2(1, 1)
         self.name = name
         self.position = Position2()
         self.id = 0
@@ -63,6 +65,7 @@ class MapBlock:
         self.entities_dto = []
         self.entities_ranges = {}
         self.generator_x = self.generator_y = lambda a, b: randint(a, b)
+        self.fruits_on_chunk = {}
 
     def set_form(self, form: list[list[MapChunk | None]]):
         """Sets the chunk matrix for the map block.
@@ -89,7 +92,7 @@ class MapBlock:
             return
         if self.size_chunk is None:
             self.size_chunk = chunk.size
-            self.size_coordinate = self.size * PLATE_SIZE * chunk.size
+            self.size_coordinate.set(self.size * PLATE_SIZE * chunk.size)
         elif self.size_chunk != chunk.size:
             raise
 
@@ -125,10 +128,10 @@ class MapBlock:
 
         self.entities_dto = []
         self.entities_ranges = {}
-        for player in self.players_in_game:
-            self.entities_dto.append(
-                player.get_light_data()
-            )
+        # for player in self.players_in_game:
+        #     self.entities_dto.append(
+        #         player.get_light_data()
+        #     )
         for enemy in self.enemies:
             self.entities_dto.append(
                 enemy.get_light_data()
@@ -176,28 +179,73 @@ class MapBlock:
         """
         return self.entities_dto
 
-    def add_enemy(self, enemy: "Enemy"):
-        """Adds an enemy to the block.
+    def add_entity(self, entity: "Entity", plate_add: bool=True):
+        """Adds an entity to the block.
 
         Args:
-            enemy ("Enemy"): The enemy instance to add.
+            entity ("Entity"): The entity instance to add.
         """
-        enemy.map_block = self
-        self.enemies.append(enemy)
+        entity.map_block = self
 
-    def remove_enemy(self, enemy: "Enemy"):
-        """Adds an enemy to the block.
+        if entity in self.enemies: raise
+        self.enemies.append(entity)
+
+        if plate_add:
+            d = self.get_info_positon(
+                abs_position=entity.position,
+            )
+            if d is None:
+                raise
+            plate_position, plate, _ = d
+            plate.add_entity(entity)
+
+    def add_player(self, player: "Player"):
+        """Adds a player to the block."""
+        self.players_in_game.append(player)
+        self.players[player.name] = player
+        # self.add_entity(player, is_player=True)
+
+    def remove_player(self, player: "Player"):
+        """Removes a player from the block."""
+
+        self.players_in_game.remove(player)
+        self.players.pop(player.name)
+        # self.remove_entity(player, is_player=True)
+
+
+    def remove_entity(self, entity: "Entity", plate_remove: bool=True):
+        """Removes an entity to the block.
 
         Args:
-            enemy ("Enemy"): The enemy instance to add.
+            entity ("Entity"): The entity instance to add.
         """
-        enemy.map_block = None
-        self.enemies.remove(enemy)
+        entity.map_block = None
+
+        # print("MapBlock ", self.enemies, entity)
+        self.enemies.remove(entity)
+
+        if plate_remove:
+            d = self.get_info_positon(
+                abs_position=entity.position,
+            )
+            if d is None:
+                raise
+            plate_position, plate, _ = d
+            plate.remove_entity(entity)
+            fruit_chunk_position = self.fruits_on_chunk.get(entity.id)
+            if fruit_chunk_position is None:
+                return
+            self.fruits_on_chunk.pop(entity.id)
+            chunk = self.get_chunk(fruit_chunk_position)
+            chunk.remove_fruits(entity)
 
     def add_fruit(self, fruit) -> bool:
         """Crates a fruit in the block."""
         x = self.generator_x(0, self.size.x-1)
         z = self.generator_y(0, self.size.z-1)
+
+        # Для быстрого теста в игре
+        x = z = 0
 
         fined = False
         chunk_position = Position2(x, z)
@@ -206,7 +254,6 @@ class MapBlock:
         for _ in range(5):
             if chunk.get_fruit_count < chunk.get_fruit_limit:
                 fined = True
-                # print("MapBlock create fruit on", chunk_position)
             else:
                 mnc: MapChunk | None = None
                 for p_raw in [
@@ -223,8 +270,14 @@ class MapBlock:
                             position_select_chunk = p
                 chunk = mnc
             if fined:
+                # self.add_entity(fruit, False)
+                fruit.set_default(
+                    name="",
+                    map_block=self,
+                    position=Position2(0,0)
+                )
                 chunk.add_fruit(fruit, position_select_chunk)
-                self.add_enemy(fruit)
+                self.fruits_on_chunk[fruit.id] = position_select_chunk
                 break
         return fined
 
@@ -276,6 +329,7 @@ class MapBlock:
         map_block = MapBlock(self.size, self.name)
         map_block.id = MapBlock.id
         MapBlock.id += 1
+        map_block.size_coordinate = self.size_coordinate
         map_block.__set_clone_form__(self.form)
         return map_block
 

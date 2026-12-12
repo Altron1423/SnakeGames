@@ -11,7 +11,6 @@ class SnakeSegment(Entity):
 
     def __init__(
         self,
-        position: Position2 | None = None,
         orientation: Vector2 | None = None,
         color: str = None
     ):
@@ -22,8 +21,6 @@ class SnakeSegment(Entity):
         if color is not None:
             self.color = color
 
-        if position is not None:
-            self.position = position.copy()
         if orientation is not None:
             self.orientation = orientation.copy()
 

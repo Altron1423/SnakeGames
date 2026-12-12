@@ -17,9 +17,8 @@ class ClientEnemy(Enemy):
     animator: EntityAnimator | None
     color: str
 
-    def __init__(self, player_name: str):
+    def __init__(self):
         super().__init__()
-        self.player_name = player_name
         self.animator = entity_animator_loader.get_new("snake_segment_animator")#"player_animator")
         self.last_direction_view = "down"
         self.scaled_collision = self.collision * 1
@@ -49,7 +48,7 @@ class ClientEnemy(Enemy):
         """Updates this entity and recursively synchronizes its body segments."""
         self.id = data.id
         self.name = data.name
-        self.position = data.position
+        self.__move_on_positions__(data.position)
         self.orientation = data.orientation
         self.color = data.color
 

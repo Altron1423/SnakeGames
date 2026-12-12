@@ -79,7 +79,7 @@ class GameClient:
 
         self.map_block = None
 
-        loger.status("GameMain loaded complete")
+        loger.status("GameClient loaded complete")
 
     def set_game_data(
             self,
@@ -144,7 +144,7 @@ class GameClient:
         """Starts the game client loop.
         """
         _ = self.send_game_data
-        loger.status("GameMain started")
+        loger.status("GameClient started")
 
     def draw(self):
         """Renders the current view.
@@ -168,32 +168,41 @@ class GameClient:
             ent = self.entities.get(entity.id)
             if ent is None:
                 if entity.class_type == "Player":
-                    ent = ClientEnemy(entity.name)
+                    ent = ClientEnemy()
                 elif entity.class_type == "Fruit":
                     ent = ClientFruit(entity.color)
                 elif entity.class_type == "SnakeSegment":
-                    ent = ClientEnemy(entity.id)
+                    ent = ClientEnemy()
                 else:
                     raise Exception(f"class <{entity.class_type=}> type not supported")
+
+                ent.set_default(
+                    name=entity.name,
+                    map_block=self.map_block,
+                    position=entity.position
+                )
                 self.entities[entity.id] = ent
                 self.camera.was_new = True
             else:
                 names.remove(entity.id)
             ent.update_from_server(entity)
-            self.map_block.add_enemy(ent)
         for name in names:
-            self.map_block.remove_enemy(self.entities[name])
+            self.map_block.remove_entity(self.entities[name])
             self.entities.pop(name)
 
-    def update_player(self, player_data: ClientPlayerDTO, map_block, position: Position2):
+    def update_player(self, player_data: ClientPlayerDTO, position: Position2):
         was_create = False
         if type(self.player) is str:
             loger.status("Player: init on client")
-            self.player = ClientPlayer(self.player)
+            name = self.player
+            self.player = ClientPlayer().set_default(
+                name=name,
+                map_block=self.map_block,
+                position=position
+            )
             was_create = True
-        self.player.get_data_from_server(player_data)
-        self.player.position = position
-        self.player.map_block = self.map_block
+
+        self.player.get_data_from_server(player_data, position)
 
         if was_create:
             self.camera_target_position = self.player.position
@@ -220,11 +229,11 @@ class GameClient:
 
             for act in self.get_data_from_server():
                 if self.map_block is None or self.map_block.name != act.map_block:
-                    self.map_block = map_block_loader.get(act.map_block)
+                    self.map_block = map_block_loader.get_new(act.map_block)
                     if type(self.player) is not str:
                         self.ai_worker.map_block = self.map_block
                 self.update_entities(act.entities)
-                self.update_player(act.player, act.map_block, act.position)
+                self.update_player(act.player, act.position)
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
                         self.ai_worker.run()

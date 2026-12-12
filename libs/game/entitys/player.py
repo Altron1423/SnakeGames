@@ -1,4 +1,4 @@
-from libs import PLATE_SIZE, EntityToClientDTO
+from libs import PLATE_SIZE, EntityToClientDTO, MapBlock
 from libs.dtos import (
     ClientPlayerDTO,
     GameDataToServerDTO,
@@ -40,17 +40,20 @@ class Player(Entity):
         orientation: Vector2,
     ) -> SnakeSegment:
         """Creates a body entity attached to this player's map block."""
-        segment = SnakeSegment(position, orientation, self.color)
-        segment.map_block = self.map_block
-        # if self.name is not None:
-        #     segment.name = f"{self.name}_segment_{segment.id}"
+        segment = SnakeSegment(orientation, self.color).set_default(
+            name="",
+            map_block=self.map_block,
+            position=position,
+        )
         return segment
 
-    def set_default(self, name: str, spawn_position: Position2) -> list[SnakeSegment]:
+    def set_default(self, name: str, map_block: MapBlock, position: Position2):
         """Initializes the head and creates the remaining starting segments."""
-        self.name = name
-        self.position = spawn_position.copy()
-        self.orientation = Vector2(1, 0)
+        super().set_default(name, map_block, position)
+
+        if self.entity_type != "Player":
+            return
+
         self.was_selected = False
         self.last_game_tick = 0
         self.last_input_game_tick = -1
@@ -62,7 +65,21 @@ class Player(Entity):
             )
             for index in range(1, self.INITIAL_LENGTH)
         ]
-        return self.body
+        return self
+
+    def transition_to(self, map_block: MapBlock):
+        """Transitions the entity to a new map block.
+
+        Args:
+            map_block (MapBlock): The target map block.
+        """
+        super().transition_to(map_block)
+        map_block.add_player(self)
+
+    def transition_from(self) -> bool:
+        """Removes the entity from the current map block."""
+        super().transition_from()
+        self.map_block.remove_player(self)
 
     def set_changes_from_client(
         self,
@@ -121,7 +138,7 @@ class Player(Entity):
 
         move_result, collected_fruit = self.__move_plate__()
         if move_result < 0:
-            print("KABOOM!!", self.name, collected_fruit)
+            # print("KABOOM!!", self.name, collected_fruit)
             return
 
         for index, segment in enumerate(self.body):
@@ -132,16 +149,19 @@ class Player(Entity):
                 else previous_body_positions[index - 1]
             )
 
-            segment.position = new_segment_position.copy()
+            segment.__move_on_positions__(new_segment_position)
             segment.orientation = Vector2(
                 int((new_segment_position.x - old_segment_position.x) / self.speed),
                 int((new_segment_position.z - old_segment_position.z) / self.speed),
             )
 
         if move_result == 1 and collected_fruit is not None:
+            print("EAT!!", self.name, collected_fruit)
             self.add_xp(collected_fruit.scored)
 
-            # Remove the fruit after the head has entered its cell.
+            self.map_block.remove_entity(collected_fruit)
+
+            # Блока ниже быть не должно, но присутствует ошибка удаления. Фрукт дважды добавляется на поле, требуется исправление.
             _, fruit_plate, _ = self.__get_info_positon__(self.position)
             if collected_fruit in fruit_plate.entities:
                 fruit_plate.entities.remove(collected_fruit)
@@ -152,12 +172,18 @@ class Player(Entity):
                 if previous_body_positions
                 else previous_head_position
             )
+
             self.body.append(
                 self._create_segment(
                     new_tail_position,
                     previous_tail_orientation,
                 )
             )
+            print("Grow finish")
+
+    def __lvl_up__(self) -> None:
+        super().__lvl_up__()
+        print("PLAYER UP!")
 
     def get_data_for_client(self, game_tick) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
@@ -210,10 +236,7 @@ class Player(Entity):
     def __copy__(self) -> "Player":
         """Creates a player copy with independent body segment entities."""
         player: Player = super().__copy__()
-        player.position = self.position.copy()
-        player.orientation = self.orientation.copy()
         player.map_block = self.map_block
-        player.speed = self.speed
         player.was_selected = self.was_selected
         player.last_game_tick = self.last_game_tick
         player.last_input_game_tick = self.last_input_game_tick

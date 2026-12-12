@@ -12,7 +12,7 @@ class ClientFruit(Fruit):
     entity_type: str = "ClientFruit"
     animator: EntityAnimator | None
 
-    def __init__(self, bonus_type: str = "growth"):
+    def __init__(self, bonus_type: str = "growth", ):
         """Initializes a new ClientFruit instance.
 
         Args:
@@ -27,7 +27,7 @@ class ClientFruit(Fruit):
         Args:
             data (EntityToClientDTO): The server data containing fruit information.
         """
-        self.position = data.position
+        self.__move_on_positions__(data.position)
         if self.animator is not None:
             self.animator.set_type("idle")
 

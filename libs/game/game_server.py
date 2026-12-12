@@ -43,7 +43,7 @@ class GameServer:
         self.ticker = MainTicker
         self.game_tick = 0
         self.pause = True
-        loger.status("GameMain loaded complete")
+        loger.status("GameServer loaded complete")
 
     def set_game_data(
             self, save_full: SaveFull,
@@ -82,9 +82,11 @@ class GameServer:
             Player: The newly created player instance.
         """
         player = player_loader.get_new("human")
-        player.transition_to(self.save.spawn_map_block)
-        for segment in player.set_default(name, self.save.spawn_position + Position2(PLATE_SIZE, PLATE_SIZE) // 2):
-            self.register_entity_in_world(segment)
+        player.set_default(
+                name=name,
+                map_block=self.save.spawn_map_block,
+                position=self.save.spawn_position + Position2(PLATE_SIZE, PLATE_SIZE) // 2
+        )
         self.load_players[name] = player
         return player
 
@@ -124,11 +126,11 @@ class GameServer:
         if not self.save:
             raise GameStartException()
         self.map_block = self.save.spawn_map_block
-        loger.status("GameMain started")
+        loger.status("GameServer started")
 
     def main(self):
         """The main server loop iteration."""
-        if self.ticker % 7 and not self.pause:
+        if self.ticker % 3 and not self.pause:
             self.game_tick += 1
             if self.game_tick % 50 == 0 and not self.pause:
                 was_create = self.map_block.add_fruit(Fruit("fruits"))
@@ -166,11 +168,11 @@ class GameServer:
         """
         enemy = Enemy()
         enemy.position = player.position + 0
-        player.map_block.add_enemy(enemy)
+        player.map_block.add_entity(enemy)
 
     def register_entity_in_world(self, entity: Entity) -> None:
         """Registers an entity in the world.
         Args:
             entity (Entity): The entity to register.
         """
-        entity.map_block.add_enemy(entity)
+        entity.map_block.add_entity(entity)

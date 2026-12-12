@@ -130,13 +130,26 @@ class MapChunk:
         self._fruits.append(fruit)
         position_start = position_chunk * self.size * PLATE_SIZE
         # print("MapChunk: chunk start on", position_start)
+        # random_position_on_chunk = Position2(
+        #     randint(0, self.size.x - 1),
+        #     randint(0, self.size.z - 1)
+        # )
+
+        # Для бычтрого теста
         random_position_on_chunk = Position2(
-            randint(0, self.size.x - 1),
-            randint(0, self.size.z - 1)
+            randint(1, 5),
+            randint(1, 1)
         )
+        plate = self.get_plate(random_position_on_chunk)
+        # print("Select plate:", plate)
+        plate.add_entity(fruit)
         position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
         # print("MapChunk: position on chunk", position_on_chunk)
-        fruit.position = position_start + position_on_chunk
+        fruit.__move_on_positions__(position_start + position_on_chunk)
+
+    def remove_fruits(self, fruit) -> None:
+        """Removes fruits from the chunk."""
+        self._fruits.remove(fruit)
 
     def __str__(self) -> str:
         """Returns a string representation of the chunk.
@@ -168,7 +181,7 @@ class MapChunk:
         """
         for x, z in self.size:
             map_plate = map[z][x]
-            if map_plate.changeable:
+            if map_plate.changeable or True: # копирование, вместо шаблонной болванки.
             # if map_plate is not None and hasattr(map_plate, 'changeable') and map_plate.changeable:
                 map_plate = map_plate.__copy__()
             self.map[z][x] = map_plate

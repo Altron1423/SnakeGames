@@ -47,8 +47,20 @@ class Vector2:
             self.x = position[0]
             self.z = position[1]
         elif len(position) == 1:
-            self.x = position[0]
-            self.z = 0
+            if isinstance(position[0], Vector2):
+                self.x = position[0].x
+                self.z = position[0].z
+            elif isinstance(position[0], int):
+                self.x = position[0]
+                self.z = 0
+            elif isinstance(position[0], tuple):
+                if len(position[0]) == 2:
+                    self.x = position[0][0]
+                    self.z = position[0][1]
+                else:
+                    raise TypeError(f"{self._vector_type_} only accepts tuple with two positions")
+            else:
+                raise TypeError(f"{self._vector_type_} only accepts Vector2 like, int or tuple with two positions")
         elif len(position) == 0:
             self.x = self.z = 0
 

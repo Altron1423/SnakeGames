@@ -49,6 +49,17 @@ class MapPlate:
         """
         return {}
 
+    def add_entity(self, entity: "Entity"):
+        """Adds an entity to the plate."""
+        # if entity in self.entities: raise
+        # if entity.entity_type == "Fruit": raise
+        self.entities.append(entity)
+
+    def remove_entity(self, entity: "Entity"):
+        """Removes an entity from the plate."""
+        if entity in self.entities:
+            self.entities.remove(entity)
+
     @property
     def Name(self):
         """str: The name of the plate.

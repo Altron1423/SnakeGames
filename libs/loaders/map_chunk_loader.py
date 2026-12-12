@@ -62,7 +62,7 @@ class MapChunkLoader(Loader):
         Returns:
             MapChunk | None: A copy of the map chunk object.
         """
-        element = self.elements.get(name).__copy__()
+        element = self.get(name).__copy__()
         return element
 
 
