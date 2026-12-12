@@ -128,10 +128,43 @@ class GameServer:
         self.map_block = self.save.spawn_map_block
         loger.status("GameServer started")
 
+    def __print_map_in_cli__(self):
+        ch: "MapChunk" = self.map_block.form[0][0]
+        ls = 0
+        line_count = 2 + 2
+        mp = [[] for _ in range(ch.size.z * line_count)]
+        for pos in ch.size:
+            p = ch.get_plate(pos)
+            lst = list(map(lambda x: str(x).split(".")[4][:-1], p.entities))
+            for c, l in enumerate([str(p)] + lst + [""] * (line_count - len(lst) - 2)):
+                if len(l) > 0 and l[0] == "<":
+                    if p.name == "test_plate1":
+                        s = f"|{l:<42}|"
+                    elif p.name == "test_plate2":
+                        s = f"|{l:>42}|"
+                    else:
+                        s = f"|{l:^42}|"
+                else:
+                    s = f"|{l:^42}|"
+                mp[pos.z * line_count + c].append(s)
+                if c == 0:
+                    ls += len(s)
+            if pos.x == 0:
+                mp[(pos.z + 1) * line_count - 1] = [f"{"=" * ls}"]
+                ls = 0
+        for line in mp:
+            for column in line:
+                print(column, end="")
+            print()
+        print("\n\n")
+
     def main(self):
         """The main server loop iteration."""
-        if self.ticker % 3 and not self.pause:
+        if self.ticker % 12 and not self.pause:
             self.game_tick += 1
+
+            # self.__print_map_in_cli__()
+
             if self.game_tick % 50 == 0 and not self.pause:
                 was_create = self.map_block.add_fruit(Fruit("fruits"))
                 loger.log(f"create fruit {was_create=}")

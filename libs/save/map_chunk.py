@@ -140,9 +140,7 @@ class MapChunk:
             randint(1, 5),
             randint(1, 1)
         )
-        plate = self.get_plate(random_position_on_chunk)
-        # print("Select plate:", plate)
-        plate.add_entity(fruit)
+
         position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
         # print("MapChunk: position on chunk", position_on_chunk)
         fruit.__move_on_positions__(position_start + position_on_chunk)

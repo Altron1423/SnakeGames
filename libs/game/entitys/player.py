@@ -161,11 +161,6 @@ class Player(Entity):
 
             self.map_block.remove_entity(collected_fruit)
 
-            # Блока ниже быть не должно, но присутствует ошибка удаления. Фрукт дважды добавляется на поле, требуется исправление.
-            _, fruit_plate, _ = self.__get_info_positon__(self.position)
-            if collected_fruit in fruit_plate.entities:
-                fruit_plate.entities.remove(collected_fruit)
-
             # The new tail occupies the cell the old tail just left.
             new_tail_position = (
                 previous_body_positions[-1]

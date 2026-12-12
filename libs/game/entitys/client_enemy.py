@@ -68,14 +68,14 @@ class ClientEnemy(Enemy):
     @property
     def direction_view(self) -> str:
         if self.orientation.x > 0:
-            self.last_direction_view = "r"#"right"
+            self.last_direction_view = "right"
         elif self.orientation.x < 0:
-            self.last_direction_view = "l"#"left"
+            self.last_direction_view = "left"
         elif self.orientation.z > 0:
-            self.last_direction_view = "d"#"down"
+            self.last_direction_view = "down"
         elif self.orientation.z < 0:
-            self.last_direction_view = "u"#"up"
-        return self.last_direction_view
+            self.last_direction_view = "up"
+        return self.last_direction_view[0]
 
     @property
     def type_action(self) -> str:
