@@ -21,11 +21,11 @@ class Compilator:
             "Grass": 1,
             "Wall": 2,
             "Fruit": 3,
+            "Snake": 4,
+            "Self": 5,
         }
-        self.default_code_block = """
-Grass = {Grass}
-Wall = {Wall}
-Fruit = {Fruit}
+        self.default_code_block = "\n" + "\n".join([f"{key} = {value}" for key, value in self.constants.items()])
+        self.default_code_block += """
 
 def run(snake, map):""".format(**self.constants)
         print(target_path)

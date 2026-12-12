@@ -21,12 +21,12 @@ class PositionData:
             return self.plate.name == "test_plate2"
         elif other == 3:
             for entity in self.plate.entities:
-                if entity.entity_type == "Fruit":
+                if entity.entity_type == "ClientFruit":
                     return True
             return False
         elif other == 4:
             for entity in self.plate.entities:
-                if entity.entity_type == "Player":
+                if entity.entity_type == "ClientPlayer":
                     return True
             return False
         return False

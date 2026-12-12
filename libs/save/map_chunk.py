@@ -135,11 +135,12 @@ class MapChunk:
         #     randint(0, self.size.z - 1)
         # )
 
-        # Для бычтрого теста
-        random_position_on_chunk = Position2(
-            randint(1, 5),
-            randint(1, 1)
-        )
+        # Для быстрого теста
+        # random_position_on_chunk = Position2(
+        #     randint(2, 5),
+        #     randint(2, 2)
+        # )
+        random_position_on_chunk = Position2(3, 2)
 
         position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
         # print("MapChunk: position on chunk", position_on_chunk)
@@ -183,3 +184,32 @@ class MapChunk:
             # if map_plate is not None and hasattr(map_plate, 'changeable') and map_plate.changeable:
                 map_plate = map_plate.__copy__()
             self.map[z][x] = map_plate
+
+    def print_map_in_cli(self, line_count:int =2):
+        ls = 0
+        line_count = line_count + 2
+        mp = [[] for _ in range(self.size.z * line_count)]
+        for pos in self.size:
+            p = self.get_plate(pos)
+            lst = list(map(lambda x: str(x).split(".")[4][:-1], p.entities))
+            for c, l in enumerate([str(p)] + lst + [""] * (line_count - len(lst) - 2)):
+                if len(l) > 0 and l[0] == "<":
+                    if p.name == "test_plate1":
+                        s = f"|{l:<42}|"
+                    elif p.name == "test_plate2":
+                        s = f"|{l:>42}|"
+                    else:
+                        s = f"|{l:^42}|"
+                else:
+                    s = f"|{l:^42}|"
+                mp[pos.z * line_count + c].append(s)
+                if c == 0:
+                    ls += len(s)
+            if pos.x == 0:
+                mp[(pos.z + 1) * line_count - 1] = [f"{"=" * ls}"]
+                ls = 0
+        for line in mp:
+            for column in line:
+                print(column, end="")
+            print()
+        print("\n\n")

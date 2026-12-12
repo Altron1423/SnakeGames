@@ -19,6 +19,7 @@ class Player(Entity):
     last_game_tick: int = 0
     last_input_game_tick: int = -1
     color: str
+    last_map_block: MapBlock
 
     body: list[SnakeSegment]
 
@@ -110,21 +111,30 @@ class Player(Entity):
         self.orientation = requested
         self.was_selected = True
 
+    def dead(self):
+        self.last_map_block = self.map_block
+        self.map_block.remove_player(self)
+        super().dead()
+        for segment in self.body:
+            segment.dead()
+
     def update(self, game_tick: int):
         """Moves the head once and makes each segment follow its predecessor."""
         if self.last_game_tick == game_tick:
             return
+        if self._is_dead:
+            return
 
         self.last_game_tick = game_tick
 
-        next_position = self.position + self.orientation * self.speed
+        # next_position = self.position + self.orientation * self.speed
 
         # The tail leaves its current cell during this move, so that cell is free.
-        if any(
-            next_position == segment.position
-            for segment in self.body[:-1]
-        ):
-            return
+        # if any(
+        #     next_position == segment.position
+        #     for segment in self.body[:-1]
+        # ):
+        #     return
 
         previous_head_position = self.position.copy()
         previous_body_positions = [
@@ -138,7 +148,8 @@ class Player(Entity):
 
         move_result, collected_fruit = self.__move_plate__()
         if move_result < 0:
-            # print("KABOOM!!", self.name, collected_fruit)
+            print("KABOOM!!", self.name, collected_fruit)
+            self.dead()
             return
 
         for index, segment in enumerate(self.body):
@@ -159,7 +170,7 @@ class Player(Entity):
             print("EAT!!", self.name, collected_fruit)
             self.add_xp(collected_fruit.scored)
 
-            self.map_block.remove_entity(collected_fruit)
+            collected_fruit.dead()
 
             # The new tail occupies the cell the old tail just left.
             new_tail_position = (
@@ -182,10 +193,12 @@ class Player(Entity):
 
     def get_data_for_client(self, game_tick) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
+        if self._is_dead:
+            pass
         return GameDataToClientDTO(
             game_tick=game_tick,
-            map_block=self.map_block.name,
-            entities=self.map_block.get_entity_dto(),
+            map_block=self.last_map_block.name if self._is_dead else self.map_block.name,
+            entities=self.last_map_block.get_entity_dto() if self._is_dead else self.map_block.get_entity_dto(),
             player=self.__player_data__,
             position=self.position,
         )

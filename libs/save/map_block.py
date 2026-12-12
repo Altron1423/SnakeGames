@@ -123,7 +123,7 @@ class MapBlock:
 
         If no players are in the block, no updates are performed.
         """
-        if len(self.players_in_game) == 0:
+        if len(self.players_in_game) == 0 and False:
             return
 
         self.entities_dto = []

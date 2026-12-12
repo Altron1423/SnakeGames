@@ -236,6 +236,7 @@ class GameClient:
                 self.update_player(act.player, act.position)
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
+                        # self.map_block.form[0][0].print_map_in_cli()
                         self.ai_worker.run()
                         self.action = "select"
                         self.game_tick = act.game_tick

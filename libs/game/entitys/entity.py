@@ -48,6 +48,7 @@ class Entity:
     collision: Vector2
     step_height: int
     _was_initing: bool
+    _is_dead: bool
 
     def __init__(self):
         """Initializes a new Entity instance with default values."""
@@ -72,6 +73,7 @@ class Entity:
         self.collision = Vector2(collision, collision) // 2
         self.step_height = 10
         self._was_initing = False
+        self._is_dead = False
 
     def add_xp(self, xp: int) -> None:
         """Adds experience points to the entity.
@@ -180,6 +182,8 @@ class Entity:
 
         entity_interact = None
         for entity in new_plate.entities:
+            if entity.entity_type == "SnakeSegment":
+                return -1, entity
             if entity.entity_type == "Player":
                 return -1, entity
             if entity.entity_type == "Fruit":
@@ -282,6 +286,10 @@ class Entity:
         to.speed = self.speed
 
         return to
+
+    def dead(self):
+        self._is_dead = True
+        self.map_block.remove_entity(self)
 
     @property
     def position(self) -> Position2:
