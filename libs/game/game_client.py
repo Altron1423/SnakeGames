@@ -3,7 +3,8 @@ from typing import Callable, Generator, Any
 
 from .AI_worker import AIWorker
 from .entitys import ClientPlayer, ClientEnemy, ClientFruit
-from .. import GameDataToClientDTO, GameDataToServerDTO, ClientPlayerDTO, loger
+from .. import GameDataToClientDTO, GameDataToServerDTO, ClientPlayerDTO, loger, CORE
+from ..snake_ai import DatasetRecorder
 from ..save import MapPlate, PLATE_SIZE, MapBlock
 from ..ticker import Ticker, MainTicker
 from ..math import Vector2, Position2
@@ -78,6 +79,7 @@ class GameClient:
         self.entities = {}
 
         self.map_block = None
+        self.dataset_recorder: DatasetRecorder | None = None
 
         loger.status("GameMain loaded complete")
 
@@ -227,6 +229,8 @@ class GameClient:
                 self.update_player(act.player, act.map_block, act.position)
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
+                        if CORE.dataset_logging:
+                            self._record_frame(act)
                         self.ai_worker.run()
                         self.action = "select"
                         self.game_tick = act.game_tick
@@ -240,3 +244,24 @@ class GameClient:
     def pause(self):
         """Example action handler."""
         self.action = "re_pause"
+
+    def _record_frame(self, act):
+        """Пишет один кадр датасета, если включено логирование."""
+        if type(self.player) is str:
+            return
+
+        if self.dataset_recorder is None:
+            self.dataset_recorder = DatasetRecorder(Path.cwd() / "recordings")
+
+        self.dataset_recorder.observe(
+            self.map_block,
+            act.position,
+            act.entities,
+            self.player.id,
+        )
+
+    def close(self):
+        """Закрывает файл записи, если он был открыт."""
+        if self.dataset_recorder is not None:
+            self.dataset_recorder.close()
+            self.dataset_recorder = None
