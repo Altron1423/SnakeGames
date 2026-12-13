@@ -138,7 +138,7 @@ class SavesWF:
             data = json.load(file)
             print(data)
 
-        save.spawn_position = Position2(data["spawn_position"])
+        save.spawn_positions = [[Position2(position), False] for position in data["spawn_positions"]]
         save.spawn_map_block = blocks[data["spawn_map_block"]]
 
         save.dimensions = dimensions
@@ -236,7 +236,7 @@ class SavesWF:
         with open(self.path.joinpath("main.json"), "w", encoding="utf-8") as file:
             json.dump(
                 {
-                    "name": "test_world3",
+                    "name": save_full.name,
                     "version": ".".join(map(str, save_full.version)),
                     "description": save_full.description,
                     "last_open": str(datetime.now()),
@@ -249,7 +249,7 @@ class SavesWF:
             json.dump(
                 {
                     "spawn_map_block": str(save_full.spawn_map_block),
-                    "spawn_position": str(save_full.spawn_position)
+                    "spawn_positions": [str(position[0]) for position in save_full.spawn_positions]
                 },
                 file
             )

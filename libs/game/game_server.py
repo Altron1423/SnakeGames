@@ -1,9 +1,10 @@
 from typing import Callable, Generator, Any
 
+
 from libs.ticker import Ticker, MainTicker
 from libs.math import Position2
 from . import GameStartException
-from libs.save import SaveFull, MapBlock, PLATE_SIZE
+from libs.save import SaveFull, MapBlock, HALF_PLATE_SIZE_V
 from libs.generators import SaveCreateTest
 from .entitys import Player, Enemy, Entity, Fruit
 from .. import GameDataToClientDTO, GameDataToServerDTO
@@ -82,11 +83,18 @@ class GameServer:
             Player: The newly created player instance.
         """
         player = player_loader.get_new("human")
-        player.set_default(
-                name=name,
-                map_block=self.save.spawn_map_block,
-                position=self.save.spawn_position + Position2(PLATE_SIZE, PLATE_SIZE) // 2
-        )
+        for i in range(len(self.save.spawn_positions)):
+            position, use = self.save.spawn_positions[i]
+            if not use:
+                player.set_default(
+                        name=name,
+                        map_block=self.save.spawn_map_block,
+                        position=position + HALF_PLATE_SIZE_V
+                )
+                self.save.spawn_positions[i][1] = True
+                break
+        else:
+            raise
         self.load_players[name] = player
         return player
 

@@ -9,11 +9,12 @@ class SaveFull(SaveLight):
 
     Attributes:
         spawn_map_block (MapBlock): The block where the player spawns.
-        spawn_position (Position2): The position where the player spawns.
+        spawn_positions (Position2): The position where the player spawns.
         dimensions (list[Dimension]): A list of dimensions in the save.
     """
     spawn_map_block: MapBlock
-    spawn_position: Position2
+    spawn_positions: list[list[Position2 | bool]]
+    spawn_position: int
     dimensions: list[Dimension]
 
     def __init__(self, save_light: SaveLight):

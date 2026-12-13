@@ -11,6 +11,6 @@ if __name__ == "__main__":
 
     # saves.del_save(saves_names[-1])
     saves.create_saves(CreateSavesDTO(
-        name="test_world3",
+        name="test_world1",
         version=[0,1,0],
     ))

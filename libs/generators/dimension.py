@@ -23,7 +23,7 @@ class DimensionGeneratorTest:
         """
         self.dimension = dimension
 
-    def gen1(self) -> tuple[Position2, MapBlock] | None:
+    def gen1(self) -> tuple[list[list[Position2 | bool]], MapBlock]:
         """Generates a test dimension component.
 
         This method loads a test map block, generates a spawn position using
@@ -35,13 +35,11 @@ class DimensionGeneratorTest:
         """
         loger.log("gen1")
         st_block = map_block_loader.get_new("start_test_block")
-        spawn_position = MapBlockGenerator.gen1(st_block)
+        spawn_positions = MapBlockGenerator.gen1(st_block)
         self.dimension.add_map_block(
             st_block,
             Position2(2, 3)
         )
 
 
-        if spawn_position is not None:
-            return spawn_position, st_block
-        return None
+        return spawn_positions, st_block
