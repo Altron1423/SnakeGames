@@ -276,7 +276,11 @@ class MapBlock:
                     map_block=self,
                     position=Position2(0,0)
                 )
-                chunk.add_fruit(fruit, position_select_chunk)
+                try:
+                    chunk.add_fruit(fruit, position_select_chunk)
+                except Exception as e:
+                    fruit.transition_from()
+                    return False
                 self.fruits_on_chunk[fruit.id] = position_select_chunk
                 break
         return fined
