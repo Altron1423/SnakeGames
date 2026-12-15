@@ -2,21 +2,45 @@ from pathlib import Path
 from typing import Callable
 
 from ..file_works.compilator import Compilator
-from libs.math import Vector2, Position2
+from libs.math import Vector2, Position2, Size2
 from .. import MapBlock, MapPlate, PLATE_SIZE
 from .entitys import ClientPlayer
+
+SV = 21
+CONSTANTS = {
+    "Grass": 1,
+    "Wall": 2,
+    "Fruit": 3,
+    "Snake": 4,
+    "Self": 5,
+}
+SEE_PIPELINE = [2, 4, 3, 1]
+CONSTANTS_VALUES = list(CONSTANTS.values())
 
 class PositionData:
     plate: MapPlate
     height: int
+    _available: bool
 
     def __init__(self, plate: MapPlate, height: int):
         self.plate = plate
         self.height = height
+        self._available = True
+
+    def not_available(self):
+        self._available = False
 
     def __eq__(self, other: int) -> bool:
+        if not self._available:
+            if other == 2:
+                return True
+            return False
+
+        if other not in CONSTANTS_VALUES:
+            return False
+
         if other == 1:
-            return self.plate.name == "test_plate1"
+            return self.plate.name == "test_plate1" or self.plate.name == "test_spawn"
         elif other == 2:
             return self.plate.name == "test_plate2"
         elif other == 3:
@@ -26,7 +50,8 @@ class PositionData:
             return False
         elif other == 4:
             for entity in self.plate.entities:
-                if entity.entity_type == "ClientPlayer":
+                # print(entity.entity_type)
+                if entity.entity_type == "ClientPlayer" or entity.entity_type == "ClientEnemy":
                     return True
             return False
         return False
@@ -88,10 +113,20 @@ class Map:
     map_block: MapBlock
     caching_positions: dict[tuple[int, int], PositionData]
     caching_plate_position: Position2 | None
+    size_vision: Size2
+    shift_vision: Position2
+    not_available: PositionData
 
     def __init__(self, snake: Snake) -> None:
         self.snake = snake
         self.caching_positions = {}
+        self.size_vision = Size2(SV, SV)
+        self.shift_vision = Position2()
+        self.shift_vision.set(self.size_vision // 2)
+        self.shift_vision *= -1
+
+        self.not_available = PositionData(None, None)
+        self.not_available.not_available()
 
     def position_data(self, x, y):
         data = self.caching_positions.get((x, y))
@@ -107,8 +142,19 @@ class Map:
             self.caching_positions[(x, y)] = pd
             return pd
         except ValueError:
-            return None
+            return self.not_available
 
+
+    def get_matrix_map(self):
+        matrix = [
+            [None] * self.size_vision.x
+            for _ in range(self.size_vision.z)
+        ]
+        for pos in self.size_vision:
+            data = self.position_data(*(self.shift_vision + pos).tuple)
+            matrix[pos.z][pos.x] = self._data_position_in_int(data)
+
+        return matrix
 
     def PosInfo(self, x, y):
         return self.position_data(x, y)
@@ -116,6 +162,11 @@ class Map:
     def clear(self):
         self.caching_positions = {}
         self.caching_plate_position = None
+
+    def _data_position_in_int(self, data_position: PositionData) -> int:
+        for i in SEE_PIPELINE:
+            if data_position == i:
+                return i
 
     @property
     def plate_position(self) -> Position2:
@@ -144,6 +195,7 @@ class AIWorker:
         self.compilator = Compilator(
             Path().cwd() / "python_compile_code.py"
         )
+        self.compilator.set_constants(CONSTANTS)
         self.compilator.compile(
             Path().cwd() / "psevdo_code.py"
         )
@@ -152,6 +204,9 @@ class AIWorker:
     def run(self):
         self.map.clear()
         self.function(self.snake, self.map)
+        matr = self.map.get_matrix_map()
+        action = self.snake.action
+
         self.snake.apply()
 
     @property

@@ -17,13 +17,7 @@ class Compilator:
         self.commands = {
             "TypeBlock()": "map.TypeBlock()"
         }
-        self.constants = {
-            "Grass": 1,
-            "Wall": 2,
-            "Fruit": 3,
-            "Snake": 4,
-            "Self": 5,
-        }
+        self.constants = {}
         self.default_code_block = "\n" + "\n".join([f"{key} = {value}" for key, value in self.constants.items()])
         self.default_code_block += """
 
@@ -37,6 +31,14 @@ def run(snake, map):""".format(**self.constants)
                     +
                     "\n    pass"
                 )
+
+    def set_constants(self, constants: dict):
+        self.constants = constants
+        self.default_code_block = "\n" + "\n".join([f"{key} = {value}" for key, value in self.constants.items()])
+        self.default_code_block += """
+
+def run(snake, map):""".format(**self.constants)
+
 
     def compile(self, path: Path):
         self.path = path

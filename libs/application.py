@@ -64,8 +64,8 @@ class Application:
                     elif event.type == pg.VIDEORESIZE:
                         self.main_screen.resize_main_screen(Size2(event.size))
 
-                self.main_screen.draw()
                 self.run_more()
+                self.main_screen.draw()
         except KeyboardInterrupt:
             self.exit()
 

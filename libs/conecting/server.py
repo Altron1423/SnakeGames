@@ -147,6 +147,7 @@ class ServerConnector(SocConnector):
                                 self.__send_to__(connect, self.true_join_game)
                             else:
                                 self.__send_to__(connect, self.false_join_game)
+                                continue
                     assets_data = data.get(self.request_download_assets)
                     if assets_data is not None:
                         assets = assets_data["absent_assets"]
