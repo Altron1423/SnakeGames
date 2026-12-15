@@ -150,15 +150,15 @@ class MapChunk:
             height = self.get_height(pos)
             if height % 10 != 1:
                 continue
-                m.append(pos)
+            m.append(pos)
 
-        if len[m] == 0:
+        if len(m) == 0:
             raise Exception(f"No position in this chunk to spawn.")
 
-        position_on_chunk = m[randint(0, len(m)-1)]
+        random_position_on_chunk = m[randint(0, len(m)-1)]
 
 
-        #position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
+        position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
         # print("MapChunk: position on chunk", position_on_chunk)
         fruit.__move_on_positions__(position_start + position_on_chunk)
 
