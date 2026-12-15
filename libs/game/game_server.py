@@ -70,7 +70,11 @@ class GameServer:
             SaveCreateTest.create(self.save)
         self.get_user_action = get_user_action
         self.send_to_user = send_to_user
-        player =  self.summon_new_player(player_name)
+        try:
+            player =  self.summon_new_player(player_name)
+        except RuntimeError as err:
+            loger.error("Failed spawn server player")
+            raise err
         self.players_in_game[player_name] = player
 
     def summon_new_player(self, name: str) -> Player:
@@ -94,7 +98,8 @@ class GameServer:
                 self.save.spawn_positions[i][1] = True
                 break
         else:
-            raise
+            loger.error("Failed spawn player")
+            raise RuntimeError("Failed spawn player")
         self.load_players[name] = player
         return player
 
@@ -122,8 +127,9 @@ class GameServer:
             name (str): The player's name.
         """
         player = self.load_players.get(name)
-        player.disconnect()
-        self.players_in_game.pop(name)
+        if player is not None:
+            player.disconnect()
+            self.players_in_game.pop(name)
 
     def start(self):
         """Starts the server.

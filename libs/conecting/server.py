@@ -139,7 +139,11 @@ class ServerConnector(SocConnector):
                             if correct:
                                 self.current_users.append((connect, user))
                                 self.external_connections.remove(connect)
-                                self.connect_player(user.name)
+                                try:
+                                    self.connect_player(user.name)
+                                except RuntimeError:
+                                    self.__send_to__(connect, self.false_join_game)
+                                    continue
                                 self.__send_to__(connect, self.true_join_game)
                             else:
                                 self.__send_to__(connect, self.false_join_game)
