@@ -2,7 +2,7 @@ import pygame as pg
 
 from typing import Callable
 
-from .screen import Window
+from ..graphics.game_interface import GameInterface
 from .. import MapPlate, PLATE_SIZE, PLATE_SIZE_V
 from ..game import ClientEnemy
 from libs.animator_controller.entity_animator import EntityAnimator
@@ -121,7 +121,7 @@ class Camera:
     scaled_collision: Size2 = Size2(0, 0)
     save_zone: Size2
     surface: pg.Surface
-    window: Window
+    window: GameInterface
     target_position: Position2
     position: Position2
     player: "Player"
@@ -142,7 +142,7 @@ class Camera:
     ]
 
 
-    def __init__(self, window: Window, func: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]):
+    def __init__(self, window: GameInterface, func: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]):
         """Initializes the Camera.
 
         Args:
@@ -151,6 +151,7 @@ class Camera:
             player_animator (EntityAnimator): The animator for the player.
         """
         self.window = window
+        self.name_font = pg.font.SysFont("arial", 16)
         self.get_info_positon = func
         self.entities = {}
         self.target_position = self.position = Position2()
@@ -179,12 +180,6 @@ class Camera:
                     else:
                         pg.draw.rect(self.surface, map_plate.color, pos_plate_draw)
 
-            pos_plate_draw = rect(
-                self.plate_size // 2 + pos - 10,
-                Size2(20, 20)
-            )
-            pg.draw.rect(self.surface, (255, 0, 0), pos_plate_draw, 2)
-
         for i_pos in gen_size_plates(self.first_plate, self.end_plate+1):
             data = self.get_tile(i_pos)
             if data[0][0] or data[0][1] or data[1][0] or data[1][1]:
@@ -202,37 +197,33 @@ class Camera:
 
     def _draw_animated_entity(self, entity: ClientEnemy):
         """Draws one client entity using its own EntityAnimator."""
-        # entity.set_scale(self.scale)
-        if entity.animator is None:
-            return
-
-        # entity.animator.set_type(entity.preferential_orientation)
         position = (
             self.plate_size * self.center_pos
             + (entity.position - self.position) * self.scale
         )
-        surface = entity.animator.get_surface()
+        surface = entity.animator.get_surface() if entity.animator else None
+        if surface is None and isinstance(entity, ClientEnemy):
+            surface = self.heads[entity.direction_view]
         if surface is not None:
-            self.surface.blit(
-                surface,
-                surface.get_rect(center=position.tuple),
-            )
-
-            # _rect = (
-            #     *position.tuple,
-            #     *surface.get_size()
-            # )
-            # _rect = surface.get_rect(center=position.tuple)
-            # pg.draw.rect(self.surface, (0, 255, 0),
-            #              _rect, 5)
+            rect = surface.get_rect(center=position.tuple)
+            self.surface.blit(surface, rect)
+            if isinstance(entity, ClientEnemy) and entity.name:
+                return rect
 
     def draw_entity(self, entity: ClientEnemy):
         """Draws a remote entity and each of its body segment entities."""
-        self._draw_animated_entity(entity)
+        return self._draw_animated_entity(entity)
 
     def draw_entities(self):
-        for name, entity in self.entities.items():
-            self.draw_entity(entity)
+        labels = []
+        for entity in self.entities.values():
+            head = self.draw_entity(entity)
+            if head is not None and head.colliderect(self.surface.get_rect()):
+                labels.append((entity.name, head))
+        # Draw after the segments so they cannot cover the text.
+        for name, head in labels:
+            label = self.name_font.render(name, True, "white")
+            self.surface.blit(label, label.get_rect(midbottom=(head.centerx, head.top - 3)))
 
     def get_surface(self):
         return self.surface
@@ -352,8 +343,16 @@ class Camera:
         """
         self.surface_size = self.window.surface_size
         self.surface = pg.Surface(self.surface_size.tuple)
-        plate_size = self.surface_size.x // self.count_plate_width
+        plate_size = max(1, self.surface_size.x // self.count_plate_width)
         self.plate_size = Size2(plate_size, plate_size)
+        # The last column contains a full head for each direction.
+        atlas = image_loader.get("snake_head")
+        self.heads = {
+            direction: pg.transform.scale(
+                atlas.subsurface(96, row * 32, 32, 32), self.plate_size.tuple
+            )
+            for row, direction in enumerate("udrl")
+        }
         self.count_plate_height = self.surface_size.z // plate_size + 1
         self.window_plate_size = Size2(self.count_plate_width, self.count_plate_height)
         self.window_plate_size_range = self.window_plate_size + 2

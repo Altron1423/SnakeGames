@@ -1,4 +1,5 @@
 import json
+from math import isfinite
 from pathlib import Path
 
 from libs import MapChunkConfigMapper
@@ -28,6 +29,17 @@ class MapChunkLoader(Loader):
                 size = Size2(data.size)
                 map_chunk = MapChunk(data.name, size)
                 map_chunk.height_map = data.height_map
+                weights = data.fruit_weights
+                if weights is not None:
+                    layers = weights.values() if isinstance(weights, dict) else [weights]
+                    for layer in layers:
+                        if len(layer) != size.z or any(
+                            len(row) != size.x or any(type(v) not in (int, float)
+                                or not isfinite(v) or v < 0 for v in row)
+                            for row in layer
+                        ):
+                            raise ValueError(f"{path}: invalid fruit_weights")
+                    map_chunk.fruit_weights = weights
                 plates = data.map_plates
 
                 get_plate = lambda position: data.plates[str(plates[position.z][position.x])]

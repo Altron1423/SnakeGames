@@ -5,6 +5,7 @@
     "snake_body": "src/data/images/snake.png",
     "snake_tail": "src/data/images/Tail_Full_Animation.png",
 
+    "fruit_growth": "src/data/images/fruits.png",
     "fruits": "src/data/images/fruit.png",
 
     "stone": "src/data/images/TileStone2.png",

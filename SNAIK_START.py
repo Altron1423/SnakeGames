@@ -37,6 +37,7 @@ class App(Application):
             "leave_game": [self.leave_game, None],
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
+            "toggle_camera": [self.toggle_camera, None],
         }
         test = {
             "test_function": [lambda bat: print(bat), None],
@@ -193,6 +194,10 @@ class App(Application):
     def action_1(self, bat: Button=None):
         if self.client_game is not None:
             self.client_game.action_1()
+
+    def toggle_camera(self, bat: Button=None):
+        if self.client_game is not None:
+            self.client_game.toggle_camera()
 
     def pause(self, bat: Button=None):
         if self.client_game is not None:

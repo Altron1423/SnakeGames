@@ -1,7 +1,6 @@
-from random import randint
-
+from copy import deepcopy
 from libs.math import Position2, Size2
-from .map_plate import MapPlate, PLATE_SIZE, PLATE_SIZE_V, HALF_PLATE_SIZE_V
+from .map_plate import MapPlate
 
 class MapChunk:
     """Represents a chunk of the map within a MapBlock.
@@ -49,6 +48,7 @@ class MapChunk:
             [None] * self.size.x for _ in range(self.size.z)
         ]
         # self.height_map = [[None] * self.size.x for _ in range(self.size.z)]
+        self.fruit_weights: dict[str, list[list[float]]] | list[list[float]] | None = None
         self._fruits = []
         self._fruits_limit = 2
 
@@ -120,47 +120,29 @@ class MapChunk:
         """Gets max amount of fruits in the chunk."""
         return self._fruits_limit
 
-    def add_fruit(self, fruit, position_chunk) -> None:
-        """Adds a fruit to the chunk.
-        Args:
-            fruit (): The fruit to add.
-        """
-        if len(self._fruits) == self._fruits_limit:
-            raise
+    def fruit_cells(self, kind="fruits"):
+        """Yield free floor cells and their relative spawn weights."""
+        if self.get_fruit_count >= self.get_fruit_limit:
+            return
+        layer = self.fruit_weights
+        if isinstance(layer, dict):
+            if kind not in layer:
+                return
+            layer = layer[kind]
+        for z, row in enumerate(self.map):
+            for x, plate in enumerate(row):
+                if plate is None or plate.entities or plate.name != "test_plate1":
+                    continue
+                if layer is None:
+                    # Older maps mark fruit-bearing floor via the height suffix.
+                    weight = int(self.height_map[z][x] % 10 == 1)
+                else:
+                    weight = layer[z][x]
+                if weight:
+                    yield Position2(x, z), weight
+
+    def add_fruit(self, fruit):
         self._fruits.append(fruit)
-        position_start = position_chunk * self.size * PLATE_SIZE
-        # print("MapChunk: chunk start on", position_start)
-        # random_position_on_chunk = Position2(
-        #     randint(0, self.size.x - 1),
-        #     randint(0, self.size.z - 1)
-        # )
-
-        # Для быстрого теста
-        # random_position_on_chunk = Position2(
-        #     randint(2, 5),
-        #     randint(2, 2)
-        # )
-        #random_position_on_chunk = Position2(3, 2)
-
-        m = []
-        for pos in self.size:
-            plate = self.get_plate(pos)
-            if len(plate.entities) != 0:
-                continue
-            height = self.get_height(pos)
-            if height % 10 != 1:
-                continue
-            m.append(pos)
-
-        if len(m) == 0:
-            raise Exception(f"No position in this chunk to spawn.")
-
-        random_position_on_chunk = m[randint(0, len(m)-1)]
-
-
-        position_on_chunk = random_position_on_chunk * PLATE_SIZE_V + HALF_PLATE_SIZE_V
-        # print("MapChunk: position on chunk", position_on_chunk)
-        fruit.__move_on_positions__(position_start + position_on_chunk)
 
     def remove_fruits(self, fruit) -> None:
         """Removes fruits from the chunk."""
@@ -185,6 +167,8 @@ class MapChunk:
         map_chunk.id = MapChunk.id
         MapChunk.id += 1
         map_chunk.height_map = self.height_map.copy() # This is a shallow copy of the outer list, need to be careful
+        if self.fruit_weights is not None:
+            map_chunk.fruit_weights = deepcopy(self.fruit_weights)
         map_chunk.__set_clone_map__(self.map)
         return map_chunk
 

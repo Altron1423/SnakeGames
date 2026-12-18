@@ -3,8 +3,8 @@ from libs.save.map_plate import MapPlate, PLATE_SIZE
 from libs.math import Size2, Position2, Vector2
 from libs.dtos.entity import EntityToClientDTO
 
-from random import randint
-from typing import Callable
+from random import choices
+from collections import Counter
 
 class MapBlock:
     """Represents a map block containing chunks and entities.
@@ -39,8 +39,6 @@ class MapBlock:
     enemies:         list["Enemy"]
     entities_dto:    list[EntityToClientDTO]
     entities_ranges: dict[tuple[str, str], int]
-    generator_x:     Callable[[int, int], int]
-    generator_y:     Callable[[int, int], int]
     fruits_on_chunk: dict[int, Position2]
 
     def __init__(self, size: Size2, name: str):
@@ -64,8 +62,8 @@ class MapBlock:
         self.enemies = []
         self.entities_dto = []
         self.entities_ranges = {}
-        self.generator_x = self.generator_y = lambda a, b: randint(a, b)
         self.fruits_on_chunk = {}
+        self.fruit_settings = None
 
     def set_form(self, form: list[list[MapChunk | None]]):
         """Sets the chunk matrix for the map block.
@@ -239,51 +237,45 @@ class MapBlock:
             chunk = self.get_chunk(fruit_chunk_position)
             chunk.remove_fruits(entity)
 
+    def spawn_fruit(self) -> bool:
+        """Choose the type independently of the size and density of its zones."""
+        from ..game.entitys.fruit import Fruit, BONUS_SCORE_MAP, BONUS_TEXTURE_MAP
+
+        if self.fruit_settings is None:
+            return self.add_fruit(Fruit("fruits"))
+        counts = Counter(e.bonus_type for e in self.enemies if e.entity_type == "Fruit")
+        eligible = {}
+        for kind, rule in self.fruit_settings.items():
+            if not rule["enabled"] or rule["weight"] <= 0 or counts[kind] >= rule["limit"]:
+                continue
+            if kind not in BONUS_SCORE_MAP or kind not in BONUS_TEXTURE_MAP:
+                raise ValueError(f"Unknown fruit: {kind}")
+            if any(next(chunk.fruit_cells(kind), None) is not None
+                   for row in self.form for chunk in row if chunk is not None):
+                eligible[kind] = rule["weight"]
+        if not eligible:
+            return False
+        kind = choices(list(eligible), weights=list(eligible.values()), k=1)[0]
+        return self.add_fruit(Fruit(kind))
+
     def add_fruit(self, fruit) -> bool:
-        """Crates a fruit in the block."""
-        x = self.generator_x(0, self.size.x-1)
-        z = self.generator_y(0, self.size.z-1)
-
-        # Для быстрого теста в игре
-        x = z = 0
-
-        fined = False
-        chunk_position = Position2(x, z)
-        chunk = self.get_chunk(chunk_position)
-        position_select_chunk = chunk_position.copy()
-        for _ in range(5):
-            if chunk.get_fruit_count < chunk.get_fruit_limit:
-                fined = True
-            else:
-                mnc: MapChunk | None = None
-                for p_raw in [
-                    Position2( 0, -1),
-                    Position2( 1,  0),
-                    Position2( 0,  1),
-                    Position2(-1,  0)
-                ]:
-                    p = chunk_position + p_raw
-                    if p in self.size:
-                        nc = self.get_chunk(p)
-                        if mnc is None or nc.get_fruit_count < mnc.get_fruit_count:
-                            mnc = nc
-                            position_select_chunk = p
-                chunk = mnc
-            if fined:
-                # self.add_entity(fruit, False)
-                fruit.set_default(
-                    name="",
-                    map_block=self,
-                    position=Position2(0,0)
-                )
-                try:
-                    chunk.add_fruit(fruit, position_select_chunk)
-                except Exception as e:
-                    fruit.transition_from()
-                    return False
-                self.fruits_on_chunk[fruit.id] = position_select_chunk
-                break
-        return fined
+        """Choose across the entire block so weights also work across chunk borders."""
+        cells, weights = [], []
+        for origin in self.size:
+            chunk = self.get_chunk(origin)
+            if chunk is None:
+                continue
+            for local, weight in chunk.fruit_cells(fruit.bonus_type):
+                cells.append((origin, chunk, local))
+                weights.append(weight)
+        if not cells:
+            return False
+        origin, chunk, local = choices(cells, weights=weights, k=1)[0]
+        cell = origin * chunk.size + local
+        fruit.set_default(name="", map_block=self, position=cell * PLATE_SIZE + PLATE_SIZE // 2)
+        chunk.add_fruit(fruit)
+        self.fruits_on_chunk[fruit.id] = origin
+        return True
 
     def get_info_positon(
             self,
@@ -331,6 +323,7 @@ class MapBlock:
             MapBlock: The copy of the MapBlock.
         """
         map_block = MapBlock(self.size, self.name)
+        map_block.fruit_settings = self.fruit_settings
         map_block.id = MapBlock.id
         MapBlock.id += 1
         map_block.size_coordinate = self.size_coordinate

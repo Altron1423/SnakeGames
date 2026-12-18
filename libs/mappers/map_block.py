@@ -94,4 +94,5 @@ class MapBlockConfigMapper:
             name=data["name"],
             size=data["size"],
             form=data["form"],
+            fruit_settings=data.get("fruit_settings"),
         )

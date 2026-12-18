@@ -31,3 +31,4 @@ class MapBlockConfigDTO:
     name: str
     size: str
     form: list[list[str | None]]
+    fruit_settings: dict[str, dict] | None = None

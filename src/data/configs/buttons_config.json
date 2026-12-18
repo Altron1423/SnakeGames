@@ -96,7 +96,7 @@
       "buttons": [
         {"type": "button", "text": "Назад", "triggers": {
           "m1/u": "run_function:game/leave_game"
-        }, "position": "<Recalc:<Vector2:0,0>/<Vector2:40,40>>", "size": "<Recalc:<Vector2:0,0>/<Vector2:100,60>>", "polygons_name": "interface", "png_name": null},
+        }, "position": "<Recalc:<Vector2:1,0>/<Vector2:-116,8>>", "size": "<Recalc:<Vector2:0,0>/<Vector2:106,44>>", "polygons_name": "interface", "png_name": null},
 
         {"type": "button", "text": "move_control", "triggers": {
           "w/u": "run_function:game/moving_to(direction=up_u)",
@@ -116,7 +116,11 @@
         {"type": "button", "text": "Пауза", "triggers": {
           "p/d":  "run_function:game/pause",
           "m1/u": "run_function:game/pause"
-        }, "position": "<Recalc:<Vector2:0,0>/<Vector2:150,40>>", "size": "<Recalc:<Vector2:0,0>/<Vector2:100,60>>", "polygons_name": "interface", "png_name": null}
+        }, "position": "<Recalc:<Vector2:1,0>/<Vector2:-230,8>>", "size": "<Recalc:<Vector2:0,0>/<Vector2:106,44>>", "polygons_name": "interface", "png_name": null},
+        {"type": "button", "text": "Камера [C]", "triggers": {
+          "c/u": "run_function:game/toggle_camera",
+          "m1/u": "run_function:game/toggle_camera"
+        }, "position": "<Recalc:<Vector2:1,1>/<Vector2:-222,-104>>", "size": "<Recalc:<Vector2:0,0>/<Vector2:204,50>>", "polygons_name": "interface", "png_name": null}
       ]
     }
   }

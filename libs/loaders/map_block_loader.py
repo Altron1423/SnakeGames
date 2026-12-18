@@ -31,6 +31,7 @@ class MapBlockLoader(Loader):
                     data.name
                 )
 
+                map_block.fruit_settings = data.fruit_settings
                 form = data.form
                 for position in size:
                     if form[position.z][position.x] is not None:
