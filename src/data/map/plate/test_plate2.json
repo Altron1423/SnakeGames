@@ -5,7 +5,7 @@
     "type": "plate",
     "changeable": false,
     "color": [223, 223, 223],
-    "texture": "stone_forest",
+    "texture": "stone",
     "layer": 2
   }
 }

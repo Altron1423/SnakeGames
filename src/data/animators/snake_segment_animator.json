@@ -1,0 +1,36 @@
+{
+  "type": "entity_animator",
+  "data": {
+    "name": "snake_segment_animator",
+    "size": "<Size:32,32>",
+    "animation_pack": {
+      "r": {
+        "texture": "snake_body",
+        "length": 1,
+        "speed": 10,
+        "line": 0
+      },
+      "d": {
+        "texture": "snake_body",
+        "length": 1,
+        "speed": 10,
+        "line": 0
+      },
+      "l": {
+        "texture": "snake_body",
+        "length": 1,
+        "speed": 10,
+        "line": 0
+      },
+      "u": {
+        "texture": "snake_body",
+        "length": 1,
+        "speed": 10,
+        "line": 0
+      }
+
+      
+      
+    }
+  }
+}

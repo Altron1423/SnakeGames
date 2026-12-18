@@ -4,7 +4,7 @@
     "name": "test_plate1",
     "type": "plate",
     "changeable": false,
-    "color": [123, 123, 123],
+    "color": [50, 50, 50],
     "texture": null,
     "layer": 1
   }

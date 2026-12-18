@@ -1,10 +1,9 @@
-pf = PosInfo(1,0)
-# print(pf.plate)
-if pf == Fruit:
+back = False
+if (PosInfo(1, 0) == Fruit) or (PosInfo(2,0) == Fruit) or (PosInfo(3,0) == Fruit) or (PosInfo(4,0) == Fruit):
     Right()
-if 0:
-    if PosInfo(0, 1) == Wall:
-        Left()
 else:
+    if back:
+        Right()
     if PosInfo(0, 1) == Wall:
+        back = True
         Right()

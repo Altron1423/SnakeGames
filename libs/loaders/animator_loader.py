@@ -22,8 +22,7 @@ class AnimatorLoader(Loader):
         """
         if not path_animator.is_dir():
             return
-        entity_animator_loader.load_from_dir(path_animator.joinpath("players"))
-        entity_animator_loader.load_from_dir(path_animator.joinpath("entities"))
+        entity_animator_loader.load_from_dir(path_animator)
 
 
 animator_loader = AnimatorLoader()

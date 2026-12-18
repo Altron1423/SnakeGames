@@ -6,16 +6,16 @@ Snake = 4
 Self = 5
 
 def run(snake, map):
-    pf = map.PosInfo(1,0)
-    if pf == Fruit:
+    back = False
+    if (map.PosInfo(1, 0) == Fruit) or (map.PosInfo(2,0) == Fruit) or (map.PosInfo(3,0) == Fruit) or (map.PosInfo(4,0) == Fruit):
         snake.Right()
         return
-    if 0:
-        if map.PosInfo(0, 1) == Wall:
-            snake.Left()
-            return
     else:
+        if back:
+            snake.Right()
+            return
         if map.PosInfo(0, 1) == Wall:
+            back = True
             snake.Right()
             return
     ...
