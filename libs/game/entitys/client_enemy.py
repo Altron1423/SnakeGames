@@ -19,7 +19,7 @@ class ClientEnemy(Enemy):
 
     def __init__(self):
         super().__init__()
-        self.animator = entity_animator_loader.get_new("snake_segment_animator")#"player_animator")
+        self.animator = entity_animator_loader.get_new("player_animator")
         self.last_direction_view = "down"
         self.scaled_collision = self.collision * 1
         self.color = None

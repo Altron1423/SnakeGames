@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Callable, Generator, Any
 
 from .AI_worker import AIWorker
-from .entitys import ClientPlayer, ClientEnemy, ClientFruit
+from .entitys import ClientPlayer, ClientEnemy, ClientFruit, ClientSnakeSegment
 from .. import GameDataToClientDTO, GameDataToServerDTO, ClientPlayerDTO, loger
 from ..save import MapPlate, PLATE_SIZE, MapBlock
 from ..ticker import Ticker, MainTicker
@@ -172,7 +172,7 @@ class GameClient:
                 elif entity.class_type == "Fruit":
                     ent = ClientFruit(entity.color)
                 elif entity.class_type == "SnakeSegment":
-                    ent = ClientEnemy()
+                    ent = ClientSnakeSegment()
                 else:
                     raise Exception(f"class <{entity.class_type=}> type not supported")
 
