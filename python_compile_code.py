@@ -10,12 +10,18 @@ def run(snake, map):
     if (map.PosInfo(1, 0) == Fruit) or (map.PosInfo(2,0) == Fruit) or (map.PosInfo(3,0) == Fruit) or (map.PosInfo(4,0) == Fruit):
         snake.Right()
         return
+    if (map.PosInfo(-1, 0) == Fruit) or (map.PosInfo(-2,0) == Fruit) or (map.PosInfo(-3,0) == Fruit) or (map.PosInfo(-4,0) == Fruit):
+        snake.Left()
+        return
     else:
         if back:
             snake.Right()
             return
         if map.PosInfo(0, 1) == Wall:
             back = True
+            if map.PosInfo(1, 0) == Wall:
+                snake.Left()
+                return
             snake.Right()
             return
     ...

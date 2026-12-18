@@ -53,6 +53,7 @@ class ClientEnemy(Enemy):
         self.color = data.color
 
         if self.animator is not None:
+            # print(self.preferential_orientation)
             self.animator.set_type(self.preferential_orientation)
 
     def set_scale(self, scale: float):
@@ -60,10 +61,22 @@ class ClientEnemy(Enemy):
             self.animator.set_scale(scale)
         self.scaled_collision = self.collision * scale
 
+    def get_surface(self):
+        """Gets the current surface for rendering the fruit.
+
+        Returns:
+            pygame.Surface | None: The current animation frame surface, or None if no animator.
+        """
+        if self.animator is None:
+            return None
+        return self.animator.get_surface()
+
+    def set_zero(self):
+        self.animator.tick._tick_ = 0
+
     @property
     def preferential_orientation(self) -> str:
         return self.direction_view
-        return f"{self.type_action}_{self.direction_view}"
 
     @property
     def direction_view(self) -> str:
@@ -76,11 +89,3 @@ class ClientEnemy(Enemy):
         elif self.orientation.z < 0:
             self.last_direction_view = "up"
         return self.last_direction_view[0]
-
-    @property
-    def type_action(self) -> str:
-        if self.orientation.x != 0 or self.orientation.z != 0:
-            if self.speed_control > 1:
-                return "run"
-            return "walk"
-        return "idle"

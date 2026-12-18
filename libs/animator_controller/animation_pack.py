@@ -47,7 +47,7 @@ class AnimationPack:
         """
         self.surfaces.append(surface)
         self.count += 1
-        self._animation_seed = randint(0, self.count)
+        # self._animation_seed = randint(0, self.count)
 
     def set_size(self, size: Size2):
         """Sets the size of the animation pack and rescales existing surfaces.

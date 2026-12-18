@@ -211,7 +211,7 @@ class Camera:
             self.plate_size * self.center_pos
             + (entity.position - self.position) * self.scale
         )
-        surface = entity.animator.get_surface()
+        surface = entity.get_surface()
         if surface is not None:
             self.surface.blit(
                 surface,

@@ -20,6 +20,8 @@ class SnakeSegment(Entity):
         self.speed = 0
         if color is not None:
             self.color = color
+        else:
+            self.color = ""
 
         if orientation is not None:
             self.orientation = orientation.copy()

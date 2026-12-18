@@ -157,7 +157,9 @@ class Map:
         return matrix
 
     def PosInfo(self, x, y):
-        return self.position_data(x, y)
+        if abs(x) <= SV // 2 and abs(y) <= SV // 2:
+            return self.position_data(x, y)
+        return self.not_available
 
     def clear(self):
         self.caching_positions = {}
