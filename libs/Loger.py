@@ -59,7 +59,7 @@ class Loger:
 
         self.status("Loger init complete")
         if self.off_log_file:
-            self.status(f"Bunnet log from\n\t{'\n\t'.join(self.off_log_file)}")
+            self.status(f"Bunnet log from\n\t" + "\n\t".join(self.off_log_file))
         self.pass_line()
 
     def _load(self):

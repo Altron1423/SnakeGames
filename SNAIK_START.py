@@ -38,6 +38,7 @@ class App(Application):
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
             "toggle_camera": [self.toggle_camera, None],
+            "toggle_dataset_log": [self.toggle_dataset_log, None],
         }
         test = {
             "test_function": [lambda bat: print(bat), None],
@@ -179,6 +180,8 @@ class App(Application):
 
     def leave_game(self, bat: Button=None):
         self.run_game = False
+        if self.client_game is not None:
+            self.client_game.close()
         self.client_game = None
         if self.server_game is not None:
             self.server_game.saving()
@@ -203,7 +206,16 @@ class App(Application):
         if self.client_game is not None:
             self.client_game.pause()
 
+    def toggle_dataset_log(self, bat: Button = None):
+        CORE.dataset_logging = not CORE.dataset_logging
+        state = "вкл" if CORE.dataset_logging else "выкл"
+        if bat is not None:
+            bat.set_text(f"Логирование: {state}")
+        loger.status(f"Логирование датасета: {state}")
+
     def exit(self, _=None):
+        if self.client_game is not None:
+            self.client_game.close()
         if self.connector:
             self.connector.close()
         if self.server_game:

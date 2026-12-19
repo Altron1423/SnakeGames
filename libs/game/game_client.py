@@ -228,7 +228,8 @@ class GameClient:
     def main(self):
         """The main game loop iteration.
         """
-        if self.ticker % 2:
+        tf = False
+        if self.ticker:
             if type(self.player) is not str:
                 dto = self.player.data_to_server()
                 dto.action = self.action
@@ -251,11 +252,15 @@ class GameClient:
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
                         # self.map_block.form[0][0].print_map_in_cli()
-                        self.ai_worker.run()
-                        self.action = "select"
                         self.game_tick = act.game_tick
-
+                        tf = True
         self.draw()
+        if tf:
+            for ent in self.entities.values():
+                if ent.entity_type in ["ClientEnemy", "ClientSnakeSegment"]:
+                    ent.set_zero()
+            self.ai_worker.run()
+            self.action = "select"
 
     def action_1(self):
         """Example action handler."""
@@ -264,3 +269,8 @@ class GameClient:
     def pause(self):
         """Example action handler."""
         self.action = "re_pause"
+
+    def close(self):
+        """Рекордер переехал в аи воркер, прокидываем закрытие для него."""
+        if type(self.player) is not str:
+            self.ai_worker.close()

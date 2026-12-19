@@ -25,8 +25,14 @@ class ClientSnakeSegment(SnakeSegment):
             data (EntityToClientDTO): The server data containing fruit information.
         """
         self.__move_on_positions__(data.position)
+        self.color = data.color
+        self.orientation = data.orientation
         if self.animator is not None:
-            self.animator.set_type(self.direction_view)
+            print(self.direction_view + self.color)
+            self.animator.set_type(self.direction_view + self.color)
+
+    def set_zero(self):
+        self.animator.tick._tick_ = 0
 
     @property
     def direction_view(self) -> str:

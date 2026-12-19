@@ -201,7 +201,7 @@ class Camera:
             self.plate_size * self.center_pos
             + (entity.position - self.position) * self.scale
         )
-        surface = entity.animator.get_surface() if entity.animator else None
+        surface = entity.get_surface()
         if surface is None and isinstance(entity, ClientEnemy):
             surface = self.heads[entity.direction_view]
         if surface is not None:

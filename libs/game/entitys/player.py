@@ -18,6 +18,7 @@ class Player(Entity):
     free_moving: bool = False
     last_game_tick: int = 0
     last_input_game_tick: int = -1
+    new_orientation: Vector2
     color: str
     last_map_block: MapBlock
 
@@ -28,12 +29,12 @@ class Player(Entity):
     def __init__(self):
         super().__init__()
         self.speed = PLATE_SIZE
-        self.orientation = Vector2(1, 0)
+        self.orientation = self.new_orientation = Vector2(1, 0)
         self.body = []
         self.last_game_tick = 0
         self.last_input_game_tick = -1
         self.was_selected = False
-        self.color = "green"
+        self.color = ""
 
     def _create_segment(
         self,
@@ -66,6 +67,8 @@ class Player(Entity):
             )
             for index in range(1, self.INITIAL_LENGTH)
         ]
+        if len(self.body) > 0:
+            self.body[-1].color = "t"
         return self
 
     def transition_to(self, map_block: MapBlock):
@@ -91,6 +94,7 @@ class Player(Entity):
         if game_tick is not None and game_tick != self.last_input_game_tick:
             self.was_selected = False
             self.last_input_game_tick = game_tick
+            self.orientation = self.new_orientation
 
         if dto.action != "select" or self.was_selected:
             return
@@ -108,7 +112,7 @@ class Player(Entity):
             return
 
         # The DTO vector is not mutated or reused by the caller.
-        self.orientation = requested
+        self.new_orientation = requested
         self.was_selected = True
 
     def dead(self):
@@ -127,14 +131,6 @@ class Player(Entity):
 
         self.last_game_tick = game_tick
 
-        # next_position = self.position + self.orientation * self.speed
-
-        # The tail leaves its current cell during this move, so that cell is free.
-        # if any(
-        #     next_position == segment.position
-        #     for segment in self.body[:-1]
-        # ):
-        #     return
 
         previous_head_position = self.position.copy()
         previous_body_positions = [
@@ -179,12 +175,16 @@ class Player(Entity):
                 else previous_head_position
             )
 
+            if len(self.body) > 0:
+                self.body[-1].color = ""
             self.body.append(
                 self._create_segment(
                     new_tail_position,
                     previous_tail_orientation,
                 )
             )
+            self.body[-1].color = "t"
+            print([e.color for e in self.body])
             print("Grow finish")
 
     def __lvl_up__(self) -> None:
