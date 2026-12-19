@@ -78,6 +78,7 @@ class GameClient:
         self.entities = {}
 
         self.map_block = None
+        self.dataset_recorder: DatasetRecorder | None = None
 
         loger.status("GameClient loaded complete")
 
@@ -255,3 +256,24 @@ class GameClient:
     def pause(self):
         """Example action handler."""
         self.action = "re_pause"
+
+    def _record_frame(self, act):
+        """Пишет один кадр датасета, если включено логирование."""
+        if type(self.player) is str:
+            return
+
+        if self.dataset_recorder is None:
+            self.dataset_recorder = DatasetRecorder(Path.cwd() / "recordings")
+
+        self.dataset_recorder.observe(
+            self.map_block,
+            act.position,
+            act.entities,
+            self.player.id,
+        )
+
+    def close(self):
+        """Закрывает файл записи, если он был открыт."""
+        if self.dataset_recorder is not None:
+            self.dataset_recorder.close()
+            self.dataset_recorder = None
