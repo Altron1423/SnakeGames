@@ -3,7 +3,8 @@ from typing import Callable
 
 from ..file_works.compilator import Compilator
 from libs.math import Vector2, Position2, Size2
-from .. import MapBlock, MapPlate, PLATE_SIZE
+from .. import MapBlock, MapPlate, PLATE_SIZE, CORE
+from ..snake_ai import DatasetRecorder
 from .entitys import ClientPlayer
 
 SV = 21
@@ -26,6 +27,7 @@ class PositionData:
         self.plate = plate
         self.height = height
         self._available = True
+
 
     def not_available(self):
         self._available = False
@@ -51,7 +53,7 @@ class PositionData:
         elif other == 4:
             for entity in self.plate.entities:
                 # print(entity.entity_type)
-                if entity.entity_type == "ClientPlayer" or entity.entity_type == "ClientEnemy":
+                if entity.entity_type in ("ClientPlayer", "ClientEnemy", "ClientSnakeSegment"):
                     return True
             return False
         return False
@@ -190,6 +192,7 @@ class AIWorker:
     map: Map
     compilator: Compilator
     function: Callable
+    dataset_recorder: DatasetRecorder | None
 
     def __init__(self, player: ClientPlayer):
         self.snake = Snake(player)
@@ -202,6 +205,7 @@ class AIWorker:
             Path().cwd() / "psevdo_code.py"
         )
         self.function = self.compilator.load()
+        self.dataset_recorder = None
 
     def run(self):
         self.map.clear()
@@ -209,7 +213,18 @@ class AIWorker:
         matr = self.map.get_matrix_map()
         action = self.snake.action
 
+        if CORE.dataset_logging:
+            if self.dataset_recorder is None:
+                self.dataset_recorder = DatasetRecorder(Path.cwd() / "recordings")
+            self.dataset_recorder.record(matr, action)
+
         self.snake.apply()
+
+    def close(self):
+        """Закрываем файл записи датасета, если он был открыт."""
+        if self.dataset_recorder is not None:
+            self.dataset_recorder.close()
+            self.dataset_recorder = None
 
     @property
     def map_block(self) -> MapBlock:
