@@ -2,7 +2,6 @@
 import json
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,7 +10,6 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1]
 if not (GAME / "SNAIK_START.py").is_file():
     GAME = GAME / "SnakeGames-dev"
-PYTHON = GAME / ".venv/Scripts/python.exe"
 
 
 def prepare(book, root):
@@ -88,10 +86,6 @@ def show_overlap(app):
 
 
 def main():
-    if not PYTHON.is_file():
-        sys.exit(f"Не найден Python игры: {PYTHON}")
-    if Path(sys.executable).absolute() != PYTHON:
-        sys.exit(subprocess.call([str(PYTHON), "-B", str(Path(__file__).resolve()), *sys.argv[1:]]))
     sys.dont_write_bytecode = True
     if len(sys.argv) > 1:
         book = Path(sys.argv[1]).resolve()

@@ -1,2 +1,2 @@
 @echo off
-call "%~dp0Play.cmd" "%~dp0example.xlsx" --demo
+call "%~dp0Play.cmd" "%~dp0template.xlsx" --demo
