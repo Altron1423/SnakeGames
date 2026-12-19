@@ -222,7 +222,7 @@ class MapChunk:
                 if c == 0:
                     ls += len(s)
             if pos.x == 0:
-                mp[(pos.z + 1) * line_count - 1] = [f"{"=" * ls}"]
+                mp[(pos.z + 1) * line_count - 1] = ["=" * ls]
                 ls = 0
         for line in mp:
             for column in line:
