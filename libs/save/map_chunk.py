@@ -126,9 +126,9 @@ class MapChunk:
             return
         layer = self.fruit_weights
         if isinstance(layer, dict):
-            if kind not in layer:
+            layer = layer.get(kind, layer.get("*"))
+            if layer is None:
                 return
-            layer = layer[kind]
         for z, row in enumerate(self.map):
             for x, plate in enumerate(row):
                 if plate is None or plate.entities or plate.name != "test_plate1":

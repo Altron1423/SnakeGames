@@ -30,5 +30,4 @@ class MapBlockGenerator:
                 for i in chunk.size:
                     if chunk.get_plate(i).type == "spawn":
                         spawn_positions.append([position * chunk.size * PLATE_SIZE + i * PLATE_SIZE, False])
-                        break
         return spawn_positions

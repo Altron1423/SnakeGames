@@ -20,6 +20,35 @@ class MapBlockTestCase(unittest.TestCase):
             self.block.set_chunk_on(chunk, Position2(x, 0))
             self.chunks.append(chunk)
 
+    def test_new_registered_fruit_uses_common_layer(self):
+        from libs.game.entitys.fruit import BONUS_SCORE_MAP, BONUS_TEXTURE_MAP
+        self.block.fruit_settings = {k: dict(enabled=False) for k in BONUS_SCORE_MAP}
+        chunk = self.chunks[0]
+        chunk.fruit_weights = {"*": [[0]*16 for _ in range(16)]}
+        chunk.fruit_weights["*"][2][3] = 5
+        with patch.dict(BONUS_SCORE_MAP, berry=10), patch.dict(BONUS_TEXTURE_MAP, berry="fruits"):
+            self.assertTrue(self.block.spawn_fruit())
+            self.assertEqual(chunk._fruits[0].bonus_type, "berry")
+            self.assertNotIn("berry", self.block.fruit_settings)
+
+    def test_cell_across_chunk_boundaries_after_copy(self):
+        from libs.generators.map_block import MapBlockGenerator
+        block = MapBlock(Size2(2, 2), "small")
+        for pos in block.size:
+            chunk = MapChunk("chunk", Size2(5, 5))
+            chunk.height_map = [[100]*5 for _ in range(5)]
+            for cell in chunk.size:
+                plate = MapPlate("test_plate1")
+                plate.type = "spawn" if cell.x == 3 and cell.z in (1, 3) else "floor"
+                plate.color, plate.texture, plate.layer = [0, 0, 0], None, 0
+                chunk.set_plate_on(plate, cell)
+            block.set_chunk_on(chunk, pos)
+        for current in (block, block.__copy__()):
+            self.assertEqual(len(MapBlockGenerator.gen1(current)), 8)
+            for x, z in ((4, 4), (4, 5), (5, 4), (5, 5), (9, 9)):
+                _, plate, _ = current.get_info_positon(abs_plate_position=Position2(x, z))
+                self.assertIs(plate, current.form[z//5][x//5].map[z%5][x%5])
+
     def test_limit_and_removal(self):
         a, b = self.chunks
         a.fruit_weights[2][1:4] = [1, 1, 1]

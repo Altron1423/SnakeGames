@@ -73,7 +73,11 @@ class MapBlock:
         """
         for z in range(self.size.z):
             for x in range(self.size.x):
-                self.form[z][x] = form[z][x]
+                chunk = form[z][x]
+                if chunk is None:
+                    self.form[z][x] = None
+                else:
+                    self.set_chunk_on(chunk, Position2(x, z))
 
     def set_chunk_on(
             self,
@@ -92,7 +96,7 @@ class MapBlock:
             self.size_chunk = chunk.size
             self.size_coordinate.set(self.size * PLATE_SIZE * chunk.size)
         elif self.size_chunk != chunk.size:
-            raise
+            raise ValueError("Все чанки в map block должны быть одного размера")
 
         if position in self.size:
             self.form[position.z][position.x] = chunk
@@ -245,7 +249,15 @@ class MapBlock:
             return self.add_fruit(Fruit("fruits"))
         counts = Counter(e.bonus_type for e in self.enemies if e.entity_type == "Fruit")
         eligible = {}
-        for kind, rule in self.fruit_settings.items():
+        rules = self.fruit_settings
+        if any(isinstance(c.fruit_weights, dict) and "*" in c.fruit_weights
+               for row in self.form for c in row if c is not None):
+            # Отображение на картах с общим слоем недавно добавленных видов фруктов
+            rules = rules.copy()
+            for kind in BONUS_SCORE_MAP:
+                if kind in BONUS_TEXTURE_MAP and kind not in rules:
+                    rules[kind] = dict(enabled=True, weight=40, limit=4)
+        for kind, rule in rules.items():
             if not rule["enabled"] or rule["weight"] <= 0 or counts[kind] >= rule["limit"]:
                 continue
             if kind not in BONUS_SCORE_MAP or kind not in BONUS_TEXTURE_MAP:
@@ -287,8 +299,12 @@ class MapBlock:
                 return None
             abs_plate_position = abs_position // PLATE_SIZE
 
-        chunk_position: Position2 = abs_plate_position // 16
-        plate_position: Position2 = abs_plate_position % 16
+        if self.size_chunk is None:
+            return None
+        cx, x = divmod(abs_plate_position.x, self.size_chunk.x)
+        cz, z = divmod(abs_plate_position.z, self.size_chunk.z)
+        chunk_position = Position2(cx, cz)
+        plate_position = Position2(x, z)
         chunk = self.get_chunk(chunk_position)
         return abs_plate_position, chunk.get_plate(plate_position), chunk.get_height(plate_position)
 
@@ -323,6 +339,7 @@ class MapBlock:
             MapBlock: The copy of the MapBlock.
         """
         map_block = MapBlock(self.size, self.name)
+        map_block.size_chunk = self.size_chunk
         map_block.fruit_settings = self.fruit_settings
         map_block.id = MapBlock.id
         MapBlock.id += 1

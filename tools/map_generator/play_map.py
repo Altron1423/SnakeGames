@@ -75,9 +75,17 @@ def show_overlap(app):
         for chunk in chunks:
             chunk.fruit_weights = {}
         for kind, x in (("growth", 6), ("fruits", 7)):
-            weights = [[0]*16 for _ in range(16)]
-            weights[4][x] = original[0][kind][4][x]
-            chunks[0].fruit_weights[kind] = weights
+            cx, local_x = divmod(x, block.size_chunk.x)
+            cz, local_z = divmod(4, block.size_chunk.z)
+            if cz >= block.size.z or cx >= block.size.x:
+                raise ValueError("Для демо нужны клетки G5 и H5.")
+            index = cz * block.size.x + cx
+            weights = [[0]*block.size_chunk.x for _ in range(block.size_chunk.z)]
+            layer = original[index].get(kind, original[index].get("*"))
+            if layer is None or not layer[local_z][local_x]:
+                raise ValueError(f"Демо требует доступную зону {kind} на G5:H5.")
+            weights[local_z][local_x] = layer[local_z][local_x]
+            chunks[index].fruit_weights[kind] = weights
             if not block.add_fruit(Fruit(kind)):
                 raise ValueError(f"Демо требует доступную зону {kind} на G5:H5.")
     finally:
