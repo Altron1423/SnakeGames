@@ -28,7 +28,7 @@ class ClientSnakeSegment(SnakeSegment):
         self.color = data.color
         self.orientation = data.orientation
         if self.animator is not None:
-            print(self.direction_view + self.color)
+            #print(self.direction_view + self.color)
             self.animator.set_type(self.direction_view + self.color)
 
     def set_zero(self):

@@ -7,25 +7,25 @@
       "d": {
         "texture": "snake_head",
         "length": 4,
-        "speed": 6,
+        "speed": 5,
         "line": 1
       },
       "l": {
         "texture": "snake_head",
         "length": 4,
-        "speed": 6,
+        "speed": 5,
         "line": 3
       },
       "u": {
         "texture": "snake_head",
         "length": 4,
-        "speed": 6,
+        "speed": 5,
         "line": 0
       },
       "r": {
         "texture": "snake_head",
         "length": 4,
-        "speed": 6,
+        "speed": 5,
         "line": 2
       }
     }
