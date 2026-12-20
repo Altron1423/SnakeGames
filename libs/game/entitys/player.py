@@ -144,7 +144,7 @@ class Player(Entity):
 
         move_result, collected_fruit = self.__move_plate__()
         if move_result < 0:
-            print("KABOOM!!", self.name, collected_fruit)
+           # print("KABOOM!!", self.name, collected_fruit)
             self.dead()
             return
 
