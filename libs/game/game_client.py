@@ -160,7 +160,6 @@ class GameClient:
         if self.map_block is not None:
             if self.follow_player:
                 self.camera_target_position = self.player.position.copy()
-                self.camera.set_position(self.camera_target_position)
             else:
                 new_pos = self.camera_target_position + self.camera_speed * 8
                 if new_pos in self.map_block.size_coordinate:
