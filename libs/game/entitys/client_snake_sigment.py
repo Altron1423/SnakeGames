@@ -15,7 +15,7 @@ class ClientSnakeSegment(SnakeSegment):
     def __init__(self):
         """Initializes a new ClientFruit instance.
         """
-        super().__init__()
+        super().__init__(None)
         self.animator = entity_animator_loader.get_new("snake_segment_animator")
 
     def update_from_server(self, data: EntityToClientDTO):

@@ -42,11 +42,10 @@ class Player(Entity):
         orientation: Vector2,
     ) -> SnakeSegment:
         """Creates a body entity attached to this player's map block."""
-        segment = SnakeSegment(orientation, self.color).set_default(
+        segment = SnakeSegment(self, orientation, self.color).set_default(
             name="",
             map_block=self.map_block,
             position=position,
-            parent=self,
         )
         return segment
 
@@ -255,5 +254,3 @@ class Player(Entity):
         player.body = [segment.__copy__() for segment in self.body]
         return player
 
-    def get_parent(self):
-        return self

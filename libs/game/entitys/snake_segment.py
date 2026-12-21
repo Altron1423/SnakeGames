@@ -1,18 +1,18 @@
 from libs import EntityToClientDTO
 from libs.math import Position2, Vector2
 from .entity import Entity
-from player import Player
+
 
 class SnakeSegment(Entity):
     """A single body segment that follows the player head."""
 
     entity_type: str = "SnakeSegment"
     color: str
-    parent: Player
+    parent: "Player"
 
     def __init__(
         self,
-        parent: Player,
+        parent: "Player",
         orientation: Vector2 | None = None,
         color: str = None
     ):
@@ -54,5 +54,5 @@ class SnakeSegment(Entity):
         segment.speed = self.speed
         return segment
 
-    def get_parent(self):
+    def get_mainclass(self):
         return self.parent

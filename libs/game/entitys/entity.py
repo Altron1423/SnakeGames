@@ -297,3 +297,7 @@ class Entity:
             Position2: The position of the entity.
         """
         return self._position.copy()
+
+
+    def get_mainclass(self):
+        return self
