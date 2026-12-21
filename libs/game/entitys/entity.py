@@ -65,7 +65,7 @@ class Entity:
         self.lvl = 1
 
         self._position = Position2()
-        self.orientation = Vector2(0, 0)
+        self.orientation = Vector2(1, 0)
         self.speed_control = 1
         self.speed = 8
 
@@ -94,7 +94,6 @@ class Entity:
             self.name = name
             self.transition_to(map_block)
             self.__move_on_positions__(position)
-            self.orientation = Vector2(1, 0)
         except Exception as exc:
             self._was_initing = False
             raise exc

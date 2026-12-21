@@ -46,6 +46,7 @@ class Player(Entity):
             name="",
             map_block=self.map_block,
             position=position,
+            parent=self,
         )
         return segment
 
@@ -146,10 +147,12 @@ class Player(Entity):
         if move_result < 0:
            # print("KABOOM!!", self.name, collected_fruit)
             self.dead()
+            if collected_fruit != None:
+                collected_fruit.get_parent.add_xp(666)
             return
 
-        for index, segment in enumerate(self.body):
-            old_segment_position = previous_body_positions[index]
+        for index in range (len(self.body)-1, -1, -1):
+            segment = self.body[index]
             new_segment_position = (
                 previous_head_position
                 if index == 0
@@ -157,10 +160,11 @@ class Player(Entity):
             )
 
             segment.__move_on_positions__(new_segment_position)
-            segment.orientation = Vector2(
-                int((new_segment_position.x - old_segment_position.x) / self.speed),
-                int((new_segment_position.z - old_segment_position.z) / self.speed),
-            )
+            if index - 1 >= 0:
+                segment.orientation = self.body[index-1].orientation.copy()
+            else:
+                segment.orientation = self.orientation.copy()
+
 
         if move_result == 1 and collected_fruit is not None:
             print("EAT!!", self.name, collected_fruit)
@@ -250,3 +254,6 @@ class Player(Entity):
         player.last_input_game_tick = self.last_input_game_tick
         player.body = [segment.__copy__() for segment in self.body]
         return player
+
+    def get_parent(self):
+        return self
