@@ -4,7 +4,8 @@ from typing import Callable
 from ..file_works.compilator import Compilator
 from libs.math import Vector2, Position2, Size2
 from .. import MapBlock, MapPlate, PLATE_SIZE, CORE
-from ..snake_ai import DatasetRecorder
+from ..snake_ai import DatasetRecorder # вторженец для бота
+from ..snake_ai.model_bot import ModelBot
 from .entitys import ClientPlayer
 
 SV = 21
@@ -193,6 +194,7 @@ class AIWorker:
     compilator: Compilator
     function: Callable
     dataset_recorder: DatasetRecorder | None
+    model_bot: ModelBot | None
 
     def __init__(self, player: ClientPlayer):
         self.snake = Snake(player)
@@ -206,11 +208,17 @@ class AIWorker:
         )
         self.function = self.compilator.load()
         self.dataset_recorder = None
+        self.model_bot = None
 
     def run(self):
         self.map.clear()
-        self.function(self.snake, self.map)
         matr = self.map.get_matrix_map()
+
+        if CORE.bot == "model": # смотрим режим, идём по пути МЛ бота или псевдокод бота
+            self.snake.action = self._get_model_bot().predict(matr)
+        else:
+            self.function(self.snake, self.map)
+
         action = self.snake.action
 
         if CORE.dataset_logging:
@@ -225,6 +233,12 @@ class AIWorker:
         if self.dataset_recorder is not None:
             self.dataset_recorder.close()
             self.dataset_recorder = None
+
+    def _get_model_bot(self) -> ModelBot:
+        if self.model_bot is None: # заглушка ена 1 единственную модель
+            path = Path.cwd() / "models" / "tree_v0_test.joblib"
+            self.model_bot = ModelBot(path)
+        return self.model_bot
 
     @property
     def map_block(self) -> MapBlock:

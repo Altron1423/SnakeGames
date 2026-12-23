@@ -22,6 +22,7 @@ class Core:
     mod_packs_directory: Path
     secret_code: str
     dataset_logging: bool = False #вторженец, вкл/выкл логирования текущей игры(ботом или игроком не важно) для обучения с учителем
+    bot: str = "pseudo"  # зародыш переключателя логики бота
 
     def __init__(self):
         """Initializes the Core instance by loading settings from a JSON file.

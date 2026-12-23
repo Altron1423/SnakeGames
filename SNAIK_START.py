@@ -38,6 +38,7 @@ class App(Application):
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
             "toggle_dataset_log": [self.toggle_dataset_log, None],
+            "toggle_bot": [self.toggle_bot, None],
         }
         test = {
             "test_function": [lambda bat: print(bat), None],
@@ -207,6 +208,13 @@ class App(Application):
         if bat is not None:
             bat.set_text(f"Логирование: {state}")
         loger.status(f"Логирование датасета: {state}")
+
+    def toggle_bot(self, bat: Button = None):
+        CORE.bot = "model" if CORE.bot == "pseudo" else "pseudo"
+        state = "модель" if CORE.bot == "model" else "псевдокод"
+        if bat is not None:
+            bat.set_text(f"Бот: {state}")
+        loger.status(f"Бот: {state}")
 
     def exit(self, _=None):
         if self.client_game is not None:
