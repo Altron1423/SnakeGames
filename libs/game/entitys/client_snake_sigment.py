@@ -19,18 +19,20 @@ class ClientSnakeSegment(SnakeSegment):
         super().__init__(None)
         self.animator = entity_animator_loader.get_new("snake_segment_animator")
 
-    def update_from_server(self, data: EntityToClientDTO):
+    def update_from_server(self, data: EntityToClientDTO, animation_tick: int = 0):
         """Updates the fruit's state from server data.
 
         Args:
             data (EntityToClientDTO): The server data containing fruit information.
         """
+        moved = self.position != data.position
         self.__move_on_positions__(data.position)
         self.color = data.color
         self.orientation = data.orientation
         if self.animator is not None:
-            #print(self.direction_view + self.color)
             self.animator.set_type(self.direction_view + self.color)
+            if moved:
+                self.animator.restart_animation(animation_tick)
 
     def set_zero(self):
         self.animator.tick._tick_ = 0
@@ -56,7 +58,7 @@ class ClientSnakeSegment(SnakeSegment):
         if self.animator is not None:
             self.animator.set_scale(scale)
 
-    def get_surface(self):
+    def get_surface(self, animation_tick: int | None = None):
         """Gets the current surface for rendering the fruit.
 
         Returns:
@@ -64,4 +66,4 @@ class ClientSnakeSegment(SnakeSegment):
         """
         if self.animator is None:
             return None
-        return self.animator.get_surface()
+        return self.animator.get_surface(animation_tick)

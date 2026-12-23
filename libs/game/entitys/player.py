@@ -151,7 +151,7 @@ class Player(Entity):
            # print("KABOOM!!", self.name, collected_fruit)
             self.dead()
             if collected_fruit != None:
-                collected_fruit.get_parent.add_xp(666)
+                collected_fruit.get_mainclass().add_xp(666)
             return
 
         for index in range (len(self.body)-1, -1, -1):
@@ -201,7 +201,7 @@ class Player(Entity):
         super().__lvl_up__()
         print("PLAYER UP!")
 
-    def get_data_for_client(self, game_tick) -> GameDataToClientDTO:
+    def get_data_for_client(self, game_tick, animation_tick=0) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
         if self._is_dead:
             pass
@@ -211,6 +211,7 @@ class Player(Entity):
             entities=self.last_map_block.get_entity_dto() if self._is_dead else self.map_block.get_entity_dto(),
             player=self.__player_data__,
             position=self.position,
+            animation_tick=animation_tick,
         )
 
     def get_light_data(self) -> EntityToClientDTO:

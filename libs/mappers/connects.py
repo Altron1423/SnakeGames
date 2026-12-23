@@ -152,6 +152,7 @@ class GameDataToClientMapper:
             "entities": [EntityToClientMapper.dto_to_dict(g) for g in dto.entities],
             "player": ClientPlayerMapper.dto_to_dict(dto.player),
             "position": str(dto.position),
+            "animation_tick": dto.animation_tick,
         }
 
     @staticmethod
@@ -170,4 +171,5 @@ class GameDataToClientMapper:
             entities=[EntityToClientMapper.dict_to_dto(g) for g in data["entities"]],
             player=ClientPlayerMapper.dict_to_dto(data["player"]),
             position=Position2(data["position"]),
+            animation_tick=data["animation_tick"],
         )

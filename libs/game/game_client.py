@@ -35,6 +35,7 @@ class GameClient:
 
     ticker: Ticker
     game_tick: int
+    animation_tick: int
 
     ai_worker: AIWorker
 
@@ -63,6 +64,8 @@ class GameClient:
         self.camera_speed = Vector2()
         self.camera_target_position = Position2()
         self.game_tick = 0
+        self.animation_tick = 0
+        self.warmup_pending = False #скип первого кадра, чтобы подгрузку псевдокода/модельки никто не видел
 
         path_proj = Path.cwd()
         for dop_path in ("src/data", "dop_assets"):
@@ -157,7 +160,7 @@ class GameClient:
             self.camera.update()
             self.window.add_task_draw(1, (self.camera.get_surface(), (0, 0)))
 
-    def update_entities(self, entities):
+    def update_entities(self, entities, animation_tick: int):
         """Synchronizes client entities with server data.
 
         Args:
@@ -185,7 +188,7 @@ class GameClient:
                 self.camera.was_new = True
             else:
                 names.remove(entity.id)
-            ent.update_from_server(entity)
+            ent.update_from_server(entity, animation_tick)
         for name in names:
             self.map_block.remove_entity(self.entities[name])
             self.entities.pop(name)
@@ -213,11 +216,15 @@ class GameClient:
             self.camera.set_position(self.camera_target_position)
             self.ai_worker = AIWorker(self.player)
             self.ai_worker.map_block = self.map_block
+            self.warmup_pending = True
             loger.status("Dop structure was initing after player init.")
 
     def main(self):
         """The main game loop iteration.
         """
+        if self.warmup_pending:  # подготавливаем ботов уже при создании, чтобы не смотреть на пролаг при паузе
+            self.warmup_pending = False
+            self.ai_worker.warmup()
         tf = False
         if self.ticker:
             if type(self.player) is not str:
@@ -237,7 +244,9 @@ class GameClient:
                     self.map_block = map_block_loader.get_new(act.map_block)
                     if type(self.player) is not str:
                         self.ai_worker.map_block = self.map_block
-                self.update_entities(act.entities)
+                self.animation_tick = act.animation_tick
+                self.camera.animation_tick = self.animation_tick
+                self.update_entities(act.entities, self.animation_tick)
                 self.update_player(act.player, act.position)
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
@@ -246,9 +255,6 @@ class GameClient:
                         tf = True
         self.draw()
         if tf:
-            for ent in self.entities.values():
-                if ent.entity_type in ["ClientEnemy", "ClientSnakeSegment"]:
-                    ent.set_zero()
             self.ai_worker.run()
             self.action = "select"
 

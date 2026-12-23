@@ -37,8 +37,9 @@ class DefaultAnimator:
         self.scale_surface = {}
         self.type = None
         self.tick = tick
+        self.animation_start_tick: int | None = None
 
-    def get_surface(self) -> None | pg.Surface:
+    def get_surface(self, animation_tick: int | None = None) -> None | pg.Surface:
         """Gets the current surface for the active animation type.
 
         Returns:
@@ -46,7 +47,11 @@ class DefaultAnimator:
         """
         if self.type is None:
             return None
-        return self.scale_surface[self.type].get_surface(int(self.tick))
+        current_tick = int(self.tick) if animation_tick is None else animation_tick
+        if self.animation_start_tick is None:
+            self.animation_start_tick = current_tick
+        elapsed_ticks = max(0, current_tick - self.animation_start_tick)
+        return self.scale_surface[self.type].get_surface(elapsed_ticks)
 
     def add_animation_pack(self, name: str, animator_pack: AnimationPack):
         """Adds an animation pack to the animator.
@@ -66,8 +71,13 @@ class DefaultAnimator:
         Args:
             type_d (str): The name of the animation type to set.
         """
-        if type_d in self.default_surface:
+        if type_d in self.default_surface and self.type != type_d:
             self.type = type_d
+            self.animation_start_tick = None
+
+    def restart_animation(self, animation_tick: int):
+        """Restarts the current animation from its first frame."""
+        self.animation_start_tick = animation_tick
 
     def set_scale(self, scale: float):
         """Sets the scale for the animations.
