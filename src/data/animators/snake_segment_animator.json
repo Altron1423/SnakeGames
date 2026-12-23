@@ -7,49 +7,49 @@
       "r": {
         "texture": "snake_body",
         "length": 1,
-        "speed": 5,
+        "speed": 3,
         "line": 0
       },
       "d": {
         "texture": "snake_body",
         "length": 1,
-        "speed": 5,
+        "speed": 3,
         "line": 0
       },
       "l": {
         "texture": "snake_body",
         "length": 1,
-        "speed": 5,
+        "speed": 3,
         "line": 0
       },
       "u": {
         "texture": "snake_body",
         "length": 1,
-        "speed": 5,
+        "speed": 3,
         "line": 0
       },
       "dt": {
         "texture": "snake_tail",
-        "length": 4,
-        "speed": 5,
-        "line": 1
+        "length": 6,
+        "speed": 3,
+        "line": 0
       },
       "lt": {
         "texture": "snake_tail",
-        "length": 4,
-        "speed": 5,
+        "length": 6,
+        "speed": 3,
         "line": 3
       },
       "ut": {
         "texture": "snake_tail",
-        "length": 4,
-        "speed": 5,
-        "line": 0
+        "length": 6,
+        "speed": 3,
+        "line": 1
       },
       "rt": {
         "texture": "snake_tail",
-        "length": 4,
-        "speed": 5,
+        "length": 6,
+        "speed": 3,
         "line": 2
       }
     }

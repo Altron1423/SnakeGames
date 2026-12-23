@@ -71,7 +71,11 @@ def run(snake, map):""".format(**self.constants)
         if "#" in line:
             line = line.split("#")[0]
 
-        line = line.replace("import ", " ")
+        # игнорим строки с импортами, чтобы не ломать их
+        if line.lstrip().startswith(("import ", "from ")):
+            return [line]
+
+        #line = line.replace("import ", " ")
         line = line.replace("exec(", "(")
 
         line = line.replace("snake", "snake_u")

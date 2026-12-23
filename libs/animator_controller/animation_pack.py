@@ -37,7 +37,11 @@ class AnimationPack:
         Returns:
             pg.Surface: The surface to be displayed for the given tick.
         """
-        return self.surfaces[(tick + self._animation_seed) // self.time_to_surface % self.count]
+        if self.count == 0:
+            return None
+        frame_index = (tick + self._animation_seed) // max(1, self.time_to_surface)
+        frame_index = min(frame_index, self.count - 1)
+        return self.surfaces[frame_index]
 
     def add_surface(self, surface: pg.Surface):
         """Adds a new frame to the animation pack.
@@ -103,5 +107,5 @@ class AnimationPack:
         animator_pack.surfaces = self.surfaces.copy()
         animator_pack.count = self.count
         animator_pack.time_to_surface = self.time_to_surface
-        animator_pack._animation_seed = randint(0, self.count)
+        animator_pack._animation_seed = 0
         return animator_pack

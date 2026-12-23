@@ -1,4 +1,4 @@
-from json import load, dump
+import json
 import pathlib
 from datetime import date as Date, datetime
 from inspect import currentframe, getframeinfo
@@ -15,7 +15,7 @@ def get_line_number():
     return cf.f_lineno, filename
 
 
-project_name = "MiGame"
+project_name = "SnakeGames"
 
 
 class Loger:
@@ -65,11 +65,11 @@ class Loger:
     def _load(self):
         """Loads log configuration and initializes the log file.
 
-        Reads from `data/configs/logs_config.json` to determine the log file name
+        Reads from `src/data/configs/logs_config.json` to determine the log file name
         based on the date and the number of logs for that day.
         """
-        with self.path.joinpath("data/configs/logs_config.json").open("r") as file:
-            data = load(file)
+        with self.path.joinpath("src/data/configs/logs_config.json").open("r") as file:
+            data = json.load(file)
 
         if data["last_date"] == str(Date.today()):
             data['count'] += 1
@@ -78,10 +78,12 @@ class Loger:
             data['count'] = 1
         self.name = f"log_{Date.today().strftime('%Y_%m_%d')}_{data['count']}.txt"
 
-        with self.path.joinpath("data/configs/logs_config.json").open("w") as file:
-            dump(data, file)
+        with self.path.joinpath("src/data/configs/logs_config.json").open("w") as file:
+            json.dump(data, file)
 
-        self.path = self.path.joinpath("logs").joinpath(self.name)
+        log_directory = self.path / "logs"
+        log_directory.mkdir(parents=True, exist_ok=True)
+        self.path = log_directory / self.name
         with self.path.open(mode="w+", encoding="utf-8") as f:
             pass
 

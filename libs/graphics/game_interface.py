@@ -1,115 +1,90 @@
-"""Fixed game panels around the scrolling map."""
+"""The camera occupies the full width between the two fixed HUD strips."""
 import pygame as pg
 
-from ..loaders.image_loader import image_loader
+from .theme import NAVY, BADGE, BLUE, EDGE, WHITE, MUTED, logo, text
 from ..math import Size2
 from ..save import PLATE_SIZE
 
 
 class GameInterface:
-    HEADER, SIDE, FOOTER = 60, 240, 40
-    INK = (40, 37, 34)
-    PAPER = (230, 230, 230)
-    LIGHT = (255, 246, 225)
+    HEADER, FOOTER = 64, 48
 
     def __init__(self, window):
         self.window = window
         self.clock = window.manager.main_screen._application.clock
-        self.font = pg.font.SysFont("arial", 18)
-        self.bold = pg.font.SysFont("arial", 18, bold=True)
-        self.title = pg.font.SysFont("arial", 23, bold=True)
-        self.small = pg.font.SysFont("arial", 16)
-        self.frame = None
         self.map_title = None
+        self.frame = None
 
     @property
     def surface_size(self):
-        """Only the battlefield is visible to the camera."""
         w, h = self.window.surface.get_size()
-        return Size2(max(120, w - self.SIDE), max(60, h - self.HEADER - self.FOOTER))
-
-    def text(self, value, x, y, font=None, color=INK, right=False, width=None):
-        font = font or self.font
-        value = str(value)
-        if width is not None:
-            if width < 18:
-                return
-            if font.size(value)[0] > width:
-                value = value[:width]
-                while value and font.size(value + "…")[0] > width:
-                    value = value[:-1]
-                value += "…"
-        image = font.render(value, True, color)
-        rect = image.get_rect(midright=(x, y)) if right else image.get_rect(midleft=(x, y))
-        self.frame.blit(image, rect)
-
-    def resize(self, w, h):
-        self.frame = pg.Surface((w, h))
-        wood = image_loader.get("button_texture_1")
-        self.header = pg.transform.smoothscale(wood, (w, max(self.HEADER, w//6)))
-        self.band = pg.transform.smoothscale(wood, (self.SIDE, 40))
+        return Size2(max(1, w), max(1, h - self.HEADER - self.FOOTER))
 
     def draw(self, client, field):
         w, h = self.window.surface.get_size()
         if not w or not h:
             return
         if self.frame is None or self.frame.get_size() != (w, h):
-            self.resize(w, h)
-        x = w - self.SIDE
-        p = client.player
-        self.frame.fill(self.PAPER)
-        self.frame.blit(field, (0, self.HEADER))
-        self.frame.blit(self.header, (0, 0), (0, (self.header.get_height()-60)//2, w, 60))
-        if w >= 700:
-            self.text("SNAKE GAMES", 22, 30, self.title, self.LIGHT)
-        left = 230 if w >= 700 else 12
-        self.text(f"Карта: {self.map_title or client.map_block.name}", left, 30, self.font, self.LIGHT,
-                  width=x-left-8)
+            self.frame = pg.Surface((w, h))
+        frame = self.frame
+        frame.fill(NAVY)
+        frame.blit(field, (0, self.HEADER))
+        pg.draw.line(frame, EDGE, (0, self.HEADER-1), (w, self.HEADER-1))
+        pg.draw.line(frame, EDGE, (0, h-self.FOOTER), (w, h-self.FOOTER))
 
-        def section(title, y):
-            self.frame.blit(self.band, (x, y))
-            self.text(title, x+24, y+20, self.bold, self.LIGHT)
+        player = client.player
+        compact = w < 920
+        x = 14 if compact else 24
+        logo(frame, x, 15)
+        name_width = min(136, max(44, w//6-55))
+        text(frame, player.name, x+36, 31, 21, WHITE, True, width=name_width)
+        x += 48 + name_width
+        pg.draw.rect(frame, BADGE, (x, 15, 77, 32), border_radius=6)
+        text(frame, f"УР. {player.lvl}", x+38, 31, 15, BLUE, True, "center", 71)
+        x += 93
 
-        def row(label, value, y):
-            self.text(label, x+18, y)
-            self.text(value, w-18, y, self.bold, right=True, width=110)
-
-        # Tighten spacing for smaller windows without scaling the text.
-        gap = min(43, max(24, (h-410)//6))
-        section("Статистика", 60)
-        self.text(p.name, x+18, 106+gap//2, self.title, width=204)
-        row("ID", p.id, 106+gap*1.5)
-        row("Уровень", p.lvl, 106+gap*2.5)
-        xp = p.xp
-        row("Опыт", f"{xp.value} / {xp.limit}", 106+gap*3.5)
-        bar = pg.Rect(x+18, 108+gap*4, 204, 12)
-        pg.draw.rect(self.frame, (174, 174, 174), bar)
-        filled = bar.copy()
-        filled.width = round(bar.width * max(0, min(1, xp.value / max(1, xp.limit))))
-        pg.draw.rect(self.frame, (69, 139, 66), filled)
-        pg.draw.rect(self.frame, (95, 95, 95), bar, 1)
+        # The server owns the ProgressBar. Only read its current values.
+        xp = player.xp
+        length = max(0, min(192, w-x-16 if w < 600 else w//5))
+        if length:
+            if length >= 145:
+                text(frame, "Опыт", x, 20, 15, MUTED)
+            text(frame, f"{xp.value} / {xp.limit}", x+length, 20, 15, WHITE, True,
+                 "midright", length-48 if length >= 145 else length)
+            fraction = max(0, min(1, xp.value / xp.limit)) if xp.limit > 0 else 0
+            pg.draw.rect(frame, EDGE, (x, 38, length, 8), border_radius=4)
+            pg.draw.rect(frame, BLUE, (x, 38, round(length*fraction), 8), border_radius=4)
 
         entities = client.entities.values()
         players = sum(e.entity_type == "ClientEnemy" for e in entities)
         fruits = sum(e.entity_type == "ClientFruit" for e in entities)
-        y = 138+gap*4
-        if h >= 470:
-            section("На карте", y)
-            row("Игроков", players, y+44+gap//2)
-            row("Фруктов", fruits, y+44+gap*1.5)
-        if h >= 575:
-            section("Камера", h-214)
-            self.text("За игроком" if client.follow_player else "Свободная", x+18, h-152, self.bold)
-            self.text("Смена режима: C" if client.follow_player else "Движение: W A S D",
-                      x+18, h-125, self.small)
+        right = w-20
+        if w >= 600:
+            for label, count in (("Фрукты", fruits), ("Игроки", players)):
+                y = 44 if compact and label == "Фрукты" else 19 if compact else 31
+                text(frame, count, right, y, 18 if compact else 22, BLUE, True, "midright")
+                text(frame, label, right-48, y, 16, MUTED, anchor="midright")
+                if not compact:
+                    right -= 136
+            if compact:
+                right -= 122
+        left = x + length + 12
+        if right-left >= 90:
+            text(frame, self.map_title or client.map_block.name, (left+right)//2, 31,
+                 19, WHITE, True, "center", right-left)
 
-        pg.draw.line(self.frame, self.INK, (x, 60), (x, h-40), 2)
-        pg.draw.rect(self.frame, self.INK, (0, h-40, w, 40))
-        pos = p.position
-        self.text(f"X: {int(pos.x // PLATE_SIZE)}     Z: {int(pos.z // PLATE_SIZE)}",
-                  18, h-20, self.small, self.LIGHT)
-        if w >= 440:
-            mode = "за игроком" if client.follow_player else "свободная"
-            self.text(f"Камера: {mode}", 170, h-20, self.small, self.LIGHT)
-        self.text(f"{self.clock.get_fps():.0f} FPS", w-18, h-20, self.small, self.LIGHT, True)
-        self.window.add_task_draw(1, (self.frame, (0, 0)))
+        y = h-24
+        mode = "Камера за игроком" if client.follow_player else "Свободная камера · WASD"
+        if w < 680:
+            mode = "За игроком" if client.follow_player else "Свободная"
+        text(frame, mode, 62, y, 16, WHITE, True, width=w-252)
+        pos = player.position
+        if w >= 650:
+            text(frame, f"X   {int(pos.x // PLATE_SIZE)}       Z   {int(pos.z // PLATE_SIZE)}",
+                 w//2, y, 16, MUTED, anchor="center")
+        if w >= 460:
+            zoom_x = w-300 if w >= 880 else w-204
+            text(frame, f"{client.camera.zoom_percent} %", zoom_x, y, 15, BLUE, True, "midright")
+        if w >= 880:
+            text(frame, f"{self.clock.get_fps():.0f} FPS", w-210, y, 15, MUTED, True, "midright")
+        self.window.add_task_draw(1, (frame, (0, 0)))

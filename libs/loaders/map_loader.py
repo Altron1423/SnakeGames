@@ -5,7 +5,7 @@ from .map_plate_loader import MapPlateLoader,   map_plate_loader
 from .map_chunk_loader import MapChunkLoader,   map_chunk_loader
 from .map_block_loader import MapBlockLoader,   map_block_loader
 from .dimension_loader import DimensionLoader,  dimension_loader
-from .tile_map_loader  import TileMapLoader,    tile_map_loader
+from .tile_map_loader import TileMapLoader, tile_map_loader
 
 class MapLoader(Loader):
     """A loader class for maps.
@@ -16,7 +16,7 @@ class MapLoader(Loader):
     map_chunk_loader: MapChunkLoader  = map_chunk_loader
     map_block_loader: MapBlockLoader  = map_block_loader
     dimension_loader: DimensionLoader = dimension_loader
-    tile_map_loader:  TileMapLoader   = tile_map_loader
+    tile_map_loader: TileMapLoader = tile_map_loader
 
     @classmethod
     def load_from_dir(cls, path_map: Path) -> None:

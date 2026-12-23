@@ -47,7 +47,7 @@ class MapChunk:
         self.map = [
             [None] * self.size.x for _ in range(self.size.z)
         ]
-        # self.height_map = [[None] * self.size.x for _ in range(self.size.z)]
+        self.height_map = [[0] * self.size.x for _ in range(self.size.z)]
         self.fruit_weights: dict[str, list[list[float]]] | list[list[float]] | None = None
         self._fruits = []
         self._fruits_limit = 2
@@ -166,7 +166,7 @@ class MapChunk:
         map_chunk.position = self.position + 0
         map_chunk.id = MapChunk.id
         MapChunk.id += 1
-        map_chunk.height_map = self.height_map.copy() # This is a shallow copy of the outer list, need to be careful
+        map_chunk.height_map = [row.copy() for row in self.height_map]
         if self.fruit_weights is not None:
             map_chunk.fruit_weights = deepcopy(self.fruit_weights)
         map_chunk.__set_clone_map__(self.map)
@@ -180,9 +180,7 @@ class MapChunk:
         """
         for x, z in self.size:
             map_plate = map[z][x]
-            if map_plate.changeable or True: # копирование, вместо шаблонной болванки.
-            # if map_plate is not None and hasattr(map_plate, 'changeable') and map_plate.changeable:
-                map_plate = map_plate.__copy__()
+            map_plate = map_plate.__copy__()
             self.map[z][x] = map_plate
 
     def print_map_in_cli(self, line_count:int =2):

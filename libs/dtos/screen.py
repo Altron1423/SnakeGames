@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from libs.math import Recalc, Vector2
+from libs.math import Recalc
 
 
 @dataclass
@@ -33,13 +33,11 @@ class WindowDataDTO:
         recalc_size (Recalc): Recalculated size.
         default_polygonizer (str): Name of the default polygonizer.
         background (list[int] | None): Background color. Defaults to None.
-        cord_new_button (list[int | float] | None): Coordinates for new buttons. Defaults to None.
     """
     recalc_position: Recalc
     recalc_size: Recalc
     default_polygonizer: str
     background: list[int] | None = None
-    cord_new_button: list[int | float] | None = None
 
 
 @dataclass

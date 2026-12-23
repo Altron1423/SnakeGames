@@ -1,9 +1,12 @@
-import MMO
+import SNAIK_START
+
+import SNAIK_START
+
 
 if __name__ == "__main__":
-    game = MMO.App()
-    game.user_data = MMO.ConnectClientDTO(
-        version=MMO.CORE.version,
+    game = SNAIK_START.App()
+    game.user_data = SNAIK_START.ConnectClientDTO(
+        version=SNAIK_START.CORE.version,
         name="test_client",
         password="123"
     )

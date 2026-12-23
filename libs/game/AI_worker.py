@@ -4,18 +4,41 @@ from typing import Callable
 from ..file_works.compilator import Compilator
 from libs.math import Vector2, Position2, Size2
 from .. import MapBlock, MapPlate, PLATE_SIZE, CORE
-from ..snake_ai import DatasetRecorder
+from ..snake_ai import DatasetRecorder # вторженец для бота
+from ..snake_ai.model_bot import ModelBot
+from ..snake_ai.policies import COMPILED_DIR, MODELS_DIR, PSEUDO_DIR
 from .entitys import ClientPlayer
 
 SV = 21
 CONSTANTS = {
-    "Grass": 1,
-    "Wall": 2,
-    "Fruit": 3,
-    "Snake": 4,
-    "Self": 5,
+    "Grass": 00,
+    "Wall": 10,
+
+    "SelfHed": 11,
+    "SelfSegment": 12,
+    "Snake": 13,
+    "Segment": 14,
+
+
+    # пока что только 2 фрукта...
+#    "Fruit": 20,
+    "Fruit1": 21,
+    "Fruit2": 22,
+#    "Fruit3": 23,
+#    "Fruit4": 24,
+#    "Fruit5": 25,
 }
-SEE_PIPELINE = [2, 4, 3, 1]
+SEE_PIPELINE = [10, 11, 12, 13, 14] + list(range(10)) + [00]
+
+# CONSTANTS = {
+#     "Grass": 1,
+#     "Wall": 2,
+#     "Fruit": 3,
+#     "Snake": 4,
+#     "Self": 5,
+# }
+# SEE_PIPELINE = [2, 4, 3, 1]
+
 CONSTANTS_VALUES = list(CONSTANTS.values())
 
 class PositionData:
@@ -34,27 +57,40 @@ class PositionData:
 
     def __eq__(self, other: int) -> bool:
         if not self._available:
-            if other == 2:
-                return True
-            return False
+            return other == CONSTANTS["Wall"]
 
         if other not in CONSTANTS_VALUES:
             return False
 
-        if other == 1:
+        if other == CONSTANTS["Grass"]:
             return self.plate.name == "test_plate1" or self.plate.name == "test_spawn"
-        elif other == 2:
+        elif other == CONSTANTS["Wall"]:
             return self.plate.name == "test_plate2"
-        elif other == 3:
-            for entity in self.plate.entities:
-                if entity.entity_type == "ClientFruit":
-                    return True
+        elif other // 10 % 10 == 1:
+            en = other % 10
+            for entity in self.plate.entities: # перебирает все энтити на клетке plate позишндаты.
+                # Определение по телу свой - чужой
+                match en:
+                    case 1:
+                        return entity.entity_type == "ClientEnemy"  and entity.is_own ==True        # Своё тело
+                    case 2:
+                        return entity.entity_type == "ClientSnakeSegment" and entity.is_own == True   # Своё тело
+                    case 3:
+                        return entity.entity_type == "ClientEnemy" and entity.is_own == False          # Другое тело
+                    case 4:
+                        return entity.entity_type == "ClientSnakeSegment" and entity.is_own == False   # Другое тело
+                return True
             return False
-        elif other == 4:
+        elif other // 10 % 10 == 2:
+            fr = other % 10
             for entity in self.plate.entities:
-                # print(entity.entity_type)
-                if entity.entity_type in ("ClientPlayer", "ClientEnemy", "ClientSnakeSegment"):
-                    return True
+                # Проверить тип фрукта по коду.
+                match fr:
+                    case 1:
+                        return entity.entity_type == "ClientFruit" and entity.bonus_type == "growth"
+                    case 2:
+                        return entity.entity_type == "ClientFruit" and entity.bonus_type == "fruits"
+                return True
             return False
         return False
 
@@ -190,27 +226,38 @@ class Map:
 class AIWorker:
     snake: Snake
     map: Map
-    compilator: Compilator
-    function: Callable
+    functions: dict[str, Callable]
     dataset_recorder: DatasetRecorder | None
+    model_bot: ModelBot | None
+    model_bot_name: str | None
 
     def __init__(self, player: ClientPlayer):
         self.snake = Snake(player)
         self.map = Map(self.snake)
-        self.compilator = Compilator(
-            Path().cwd() / "python_compile_code.py"
-        )
-        self.compilator.set_constants(CONSTANTS)
-        self.compilator.compile(
-            Path().cwd() / "psevdo_code.py"
-        )
-        self.function = self.compilator.load()
+        self.functions = {}
         self.dataset_recorder = None
+        self.model_bot = None
+        self.model_bot_name = None
+
+    def warmup(self):
+        """Заранее компилирует бота и грузит модель, пока игра на паузе. Без него был пролаг на 2с при 1ом снятии с паузы"""
+        self.map.clear()
+        self.map.get_matrix_map()
+        if CORE.bot.startswith("model:"):
+            self._get_model_bot()
+            return
+        self._get_function()(self.snake, self.map)
+        self.snake.action = "up"
 
     def run(self):
         self.map.clear()
-        self.function(self.snake, self.map)
         matr = self.map.get_matrix_map()
+
+        if CORE.bot.startswith("model:"): # смотрим режим, идём по пути МЛ бота или псевдокод бота
+            self.snake.action = self._get_model_bot().predict(matr)
+        else:
+            self._get_function()(self.snake, self.map)
+
         action = self.snake.action
 
         if CORE.dataset_logging:
@@ -225,6 +272,22 @@ class AIWorker:
         if self.dataset_recorder is not None:
             self.dataset_recorder.close()
             self.dataset_recorder = None
+
+    def _get_function(self) -> Callable:
+        name = CORE.bot.split(":", 1)[1]
+        if name not in self.functions:
+            compilator = Compilator(COMPILED_DIR / f"{name}.py")
+            compilator.set_constants(CONSTANTS)
+            compilator.compile(PSEUDO_DIR / f"{name}.py")
+            self.functions[name] = compilator.load()
+        return self.functions[name]
+
+    def _get_model_bot(self) -> ModelBot:
+        name = CORE.bot.split(":", 1)[1]
+        if self.model_bot is None or self.model_bot_name != name:
+            self.model_bot = ModelBot(MODELS_DIR / f"{name}.joblib")
+            self.model_bot_name = name
+        return self.model_bot
 
     @property
     def map_block(self) -> MapBlock:

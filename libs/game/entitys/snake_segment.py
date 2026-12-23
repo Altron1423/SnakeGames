@@ -8,13 +8,16 @@ class SnakeSegment(Entity):
 
     entity_type: str = "SnakeSegment"
     color: str
+    parent: "Player"
 
     def __init__(
         self,
+        parent: "Player",
         orientation: Vector2 | None = None,
         color: str = None
     ):
         super().__init__()
+        self.parent = parent
         self.name = ""
         self.free_moving = False
         self.speed = 0
@@ -50,3 +53,6 @@ class SnakeSegment(Entity):
         segment.free_moving = self.free_moving
         segment.speed = self.speed
         return segment
+
+    def get_mainclass(self):
+        return self.parent

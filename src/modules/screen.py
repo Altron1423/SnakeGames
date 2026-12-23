@@ -10,8 +10,4 @@ class MainScreen(_MainScreen):
         self.window_manager.get_window("game_select").cleen_buttons()
         self.window_manager._append_buttons(save_names, "game_select")
 
-    def append_online_saves(self, buttons:list[str]):
-        self.window_manager.get_window("game_select").cleen_buttons()
-        self.window_manager._append_buttons(buttons, "game_select")
-
 

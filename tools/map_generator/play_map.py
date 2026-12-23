@@ -16,11 +16,11 @@ def prepare(book, root):
     from map_generator import read_project, export
 
     grid, settings, layers = read_project(book)
+    # Боты остаются в проекте. Модуль policies находит их независимо от рабочей папки.
     for folder in ("src", "dop_assets"):
         shutil.copytree(GAME / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
     for folder in ("saves", "logs"):
         (root / folder).mkdir()
-    shutil.copy(GAME / "psevdo_code.py", root)
     export(grid, "excel", root / "export", settings, layers)
     maps = root / "src/data/map"
     for chunk in (root / "export/chunk").glob("*.json"):

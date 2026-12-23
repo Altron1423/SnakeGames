@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from libs.dtos.entity import EntityToClientDTO
 from libs.math import Position2, Vector2
@@ -20,4 +20,5 @@ class ClientPlayerDTO:
     name: str
     id: int
     xp: "ProgressBar"
+    self_segments: list[int]
     lvl: int

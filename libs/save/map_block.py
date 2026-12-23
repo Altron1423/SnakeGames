@@ -125,15 +125,8 @@ class MapBlock:
 
         If no players are in the block, no updates are performed.
         """
-        if len(self.players_in_game) == 0 and False:
-            return
-
         self.entities_dto = []
         self.entities_ranges = {}
-        # for player in self.players_in_game:
-        #     self.entities_dto.append(
-        #         player.get_light_data()
-        #     )
         for enemy in self.enemies:
             self.entities_dto.append(
                 enemy.get_light_data()

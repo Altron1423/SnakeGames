@@ -1,9 +1,9 @@
 {
   "type": "image",
   "images": {
-    "snake_head": "src/data/images/head_fll_animation.png",
+    "snake_head": "src/data/images/SnHead.png",
     "snake_body": "src/data/images/snake.png",
-    "snake_tail": "src/data/images/Tail_Full_Animatoin.png",
+    "snake_tail": "src/data/images/SnTail.png",
 
     "fruit_growth": "src/data/images/fruits.png",
     "fruits": "src/data/images/fruit.png",

@@ -10,12 +10,11 @@ class ClientEnemy(Enemy):
     """Client-side entity with its own animator and optional child segments."""
 
     entity_type: str = "ClientEnemy"
-    map_block_name: str
-    target_position: Position2
     scaled_collision: Vector2
     last_direction_view: str
     animator: EntityAnimator | None
     color: str
+    is_own: bool = False
 
     def __init__(self):
         super().__init__()
@@ -24,28 +23,9 @@ class ClientEnemy(Enemy):
         self.scaled_collision = self.collision * 1
         self.color = None
 
-    @staticmethod
-    def update_segments(
-        current_segments: list[ClientEnemy],
-        segment_data: list[EntityToClientDTO] | None,
-    ) -> list[ClientEnemy]:
-        """Updates existing client segment entities and creates only new ones."""
-        existing_segments = {
-            segment.id: segment for segment in current_segments
-        }
-        updated_segments = []
-
-        for data in segment_data or []:
-            segment = existing_segments.get(data.id)
-            if segment is None:
-                segment = ClientEnemy(str(data.id))
-            segment.update_from_server(data)
-            updated_segments.append(segment)
-
-        return updated_segments
-
-    def update_from_server(self, data: EntityToClientDTO):
-        """Updates this entity and recursively synchronizes its body segments."""
+    def update_from_server(self, data: EntityToClientDTO, animation_tick: int = 0):
+        """Updates this entity and restarts its animation when it moves."""
+        moved = self.position != data.position
         self.id = data.id
         self.name = data.name
         self.__move_on_positions__(data.position)
@@ -53,15 +33,16 @@ class ClientEnemy(Enemy):
         self.color = data.color
 
         if self.animator is not None:
-            # print(self.preferential_orientation)
             self.animator.set_type(self.preferential_orientation)
+            if moved:
+                self.animator.restart_animation(animation_tick)
 
     def set_scale(self, scale: float):
         if self.animator is not None:
             self.animator.set_scale(scale)
         self.scaled_collision = self.collision * scale
 
-    def get_surface(self):
+    def get_surface(self, animation_tick: int | None = None):
         """Gets the current surface for rendering the fruit.
 
         Returns:
@@ -69,10 +50,7 @@ class ClientEnemy(Enemy):
         """
         if self.animator is None:
             return None
-        return self.animator.get_surface()
-
-    def set_zero(self):
-        self.animator.tick._tick_ = 0
+        return self.animator.get_surface(animation_tick)
 
     @property
     def preferential_orientation(self) -> str:

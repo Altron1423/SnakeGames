@@ -22,6 +22,8 @@ class Player(Entity):
     color: str
     last_map_block: MapBlock
 
+    self_segments: list[int]
+
     body: list[SnakeSegment]
 
     INITIAL_LENGTH = 3
@@ -42,7 +44,7 @@ class Player(Entity):
         orientation: Vector2,
     ) -> SnakeSegment:
         """Creates a body entity attached to this player's map block."""
-        segment = SnakeSegment(orientation, self.color).set_default(
+        segment = SnakeSegment(self, orientation, self.color).set_default(
             name="",
             map_block=self.map_block,
             position=position,
@@ -69,6 +71,8 @@ class Player(Entity):
         ]
         if len(self.body) > 0:
             self.body[-1].color = "t"
+
+        self.self_segments = [segment.id for segment in self.body]
         return self
 
     def transition_to(self, map_block: MapBlock):
@@ -146,10 +150,12 @@ class Player(Entity):
         if move_result < 0:
            # print("KABOOM!!", self.name, collected_fruit)
             self.dead()
+            if collected_fruit != None:
+                collected_fruit.get_mainclass().add_xp(666)
             return
 
-        for index, segment in enumerate(self.body):
-            old_segment_position = previous_body_positions[index]
+        for index in range (len(self.body)-1, -1, -1):
+            segment = self.body[index]
             new_segment_position = (
                 previous_head_position
                 if index == 0
@@ -157,10 +163,11 @@ class Player(Entity):
             )
 
             segment.__move_on_positions__(new_segment_position)
-            segment.orientation = Vector2(
-                int((new_segment_position.x - old_segment_position.x) / self.speed),
-                int((new_segment_position.z - old_segment_position.z) / self.speed),
-            )
+            if index - 1 >= 0:
+                segment.orientation = self.body[index-1].orientation.copy()
+            else:
+                segment.orientation = self.orientation.copy()
+
 
         if move_result == 1 and collected_fruit is not None:
             print("EAT!!", self.name, collected_fruit)
@@ -184,6 +191,9 @@ class Player(Entity):
                 )
             )
             self.body[-1].color = "t"
+
+            self.self_segments.append(self.body[-1].id)
+            
             print([e.color for e in self.body])
             print("Grow finish")
 
@@ -191,7 +201,7 @@ class Player(Entity):
         super().__lvl_up__()
         print("PLAYER UP!")
 
-    def get_data_for_client(self, game_tick) -> GameDataToClientDTO:
+    def get_data_for_client(self, game_tick, animation_tick=0) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
         if self._is_dead:
             pass
@@ -201,6 +211,7 @@ class Player(Entity):
             entities=self.last_map_block.get_entity_dto() if self._is_dead else self.map_block.get_entity_dto(),
             player=self.__player_data__,
             position=self.position,
+            animation_tick=animation_tick,
         )
 
     def get_light_data(self) -> EntityToClientDTO:
@@ -238,6 +249,7 @@ class Player(Entity):
             name=self.name,
             id=self.id,
             xp=self.xp,
+            self_segments=self.self_segments,
             lvl=self.lvl,
         )
 

@@ -40,19 +40,6 @@ def get_sign(x: int | float) -> int:
     return 0
 
 
-def set_sign_from(to_sign: int, front_sign: int) -> int:
-    """Calculates a sign based on another sign and a reference sign.
-
-    Args:
-        to_sign (int): The sign to be modified.
-        front_sign (int): The sign to use for calculation.
-
-    Returns:
-        int: The resulting sign.
-    """
-    return to_sign * get_sign(front_sign)
-
-
 def get_name(map_plate: tuple[MapPlate, int] | None) -> str | None:
     """Gets the name (texture) of a map plate if it is on layer 2.
 
@@ -112,7 +99,10 @@ class Camera:
     window_plate_size_range: Size2
     center_pos: Position2
 
-    count_plate_width: int = 12
+    # Visible columns, from the widest view to the closest.
+    ZOOM_LEVELS = (24, 20, 16, 14, 12, 10, 8)
+    DEFAULT_COLUMNS = 12
+    count_plate_width: int = DEFAULT_COLUMNS
     count_plate_height: int
     plate_size: Size2
     surface_size: Size2
@@ -128,6 +118,7 @@ class Camera:
     # player_animator: EntityAnimator
     entities: dict[str, ClientEnemy]
     was_new: bool = False
+    animation_tick: int = 0
 
     get_info_positon: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]
 
@@ -158,10 +149,21 @@ class Camera:
         self.set_surface_size()
         self.save_zone = Size2(200, 200)
 
+    @property
+    def zoom_percent(self):
+        return round(100 * self.DEFAULT_COLUMNS / self.count_plate_width)
+
+    def zoom(self, steps: int):
+        index = self.ZOOM_LEVELS.index(self.count_plate_width)
+        target = max(0, min(len(self.ZOOM_LEVELS) - 1, index + steps))
+        if target != index:
+            self.count_plate_width = self.ZOOM_LEVELS[target]
+            self.set_surface_size()
+
     def draw(self):
         """Draws the camera surface, including the map and entities.
         """
-        shift = self.position * self.scale % self.plate_size
+        shift = self.position * self.scale % self.plate_size - self.pixel_offset
         for i_pos in gen_size_plates(self.first_plate, self.end_plate):
             pos = i_pos * self.plate_size - shift
             data = self.get_plate(i_pos)
@@ -195,29 +197,27 @@ class Camera:
                     )
                     pg.draw.rect(self.surface, (255, 0, 0), pos_plate_draw, 2)
 
-    def _draw_animated_entity(self, entity: ClientEnemy):
+    def _draw_animated_entity(self, entity: ClientEnemy, animation_tick: int | None = None):
         """Draws one client entity using its own EntityAnimator."""
         position = (
-            self.plate_size * self.center_pos
+            self.screen_center
             + (entity.position - self.position) * self.scale
         )
-        surface = entity.get_surface()
-        if surface is None and isinstance(entity, ClientEnemy):
-            surface = self.heads[entity.direction_view]
+        surface = entity.get_surface(animation_tick)
         if surface is not None:
             rect = surface.get_rect(center=position.tuple)
             self.surface.blit(surface, rect)
-            if isinstance(entity, ClientEnemy) and entity.name:
+            if entity.name and entity.name.strip():
                 return rect
 
-    def draw_entity(self, entity: ClientEnemy):
+    def draw_entity(self, entity: ClientEnemy, animation_tick: int | None = None):
         """Draws a remote entity and each of its body segment entities."""
-        return self._draw_animated_entity(entity)
+        return self._draw_animated_entity(entity, animation_tick)
 
-    def draw_entities(self):
+    def draw_entities(self, animation_tick: int | None = None):
         labels = []
         for entity in self.entities.values():
-            head = self.draw_entity(entity)
+            head = self.draw_entity(entity, animation_tick)
             if head is not None and head.colliderect(self.surface.get_rect()):
                 labels.append((entity.name, head))
         # Draw after the segments so they cannot cover the text.
@@ -241,16 +241,6 @@ class Camera:
         Returns:
             Position2: The movement vector.
         """
-        # move_on = Position2(
-        #     self.target_position.x
-        # )
-        # x = self.target_position - self.position
-        # zone = Position2(
-        #     set_sign_from(self.save_zone.x, x.x),
-        #     set_sign_from(self.save_zone.z, x.z)
-        # )
-        # if self.target_position - self.position < self.save_zone:
-        # print(self.target_position - self.position, self.save_zone)
         move_on = (self.target_position - self.position) // 10
         return move_on
 
@@ -292,7 +282,7 @@ class Camera:
             self.__update_entities__()
         self.update_map()
         self.draw()
-        self.draw_entities()
+        self.draw_entities(self.animation_tick)
 
     def add_tile(self, position: Position2, map_plate: tuple):
         """Adds a tile to the map at the specified position.
@@ -342,27 +332,25 @@ class Camera:
         """Sets the camera surface size and recalculates plate-related dimensions.
         """
         self.surface_size = self.window.surface_size
-        self.surface = pg.Surface(self.surface_size.tuple)
+        if not hasattr(self, "surface") or self.surface.get_size() != self.surface_size.tuple:
+            self.surface = pg.Surface(self.surface_size.tuple)
         plate_size = max(1, self.surface_size.x // self.count_plate_width)
         self.plate_size = Size2(plate_size, plate_size)
-        # The last column contains a full head for each direction.
-        atlas = image_loader.get("snake_head")
-        self.heads = {
-            direction: pg.transform.scale(
-                atlas.subsurface(96, row * 32, 32, 32), self.plate_size.tuple
-            )
-            for row, direction in enumerate("udrl")
-        }
         self.count_plate_height = self.surface_size.z // plate_size + 1
-        self.window_plate_size = Size2(self.count_plate_width, self.count_plate_height)
+        columns = (self.surface_size.x + plate_size - 1) // plate_size
+        self.window_plate_size = Size2(columns, self.count_plate_height)
         self.window_plate_size_range = self.window_plate_size + 2
         self.scale = self.plate_size.x / PLATE_SIZE
+        # Align the tile grid and entities to the same pixel, even for odd viewport sizes.
         self.center_pos = self.window_plate_size // 2
+        self.screen_center = Vector2(self.surface_size.x // 2, self.surface_size.z // 2)
+        self.pixel_offset = self.screen_center - self.plate_size * self.center_pos
 
         self.__update_entities__()
 
     def __update_entities__(self):
         """Updates the scale for all entities in the view.
         """
-        for _, entity in self.entities.items():
+        for entity in self.entities.values():
             entity.set_scale(self.scale)
+        self.was_new = False

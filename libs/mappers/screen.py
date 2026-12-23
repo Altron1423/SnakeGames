@@ -91,7 +91,6 @@ class WindowDataMapper:
             "recalc_size": str(dto.recalc_size),
             "default_polygonizer": dto.default_polygonizer,
             "window_background": dto.background,
-            "cord_new_button": dto.cord_new_button,
         }
 
     @staticmethod
@@ -117,7 +116,6 @@ class WindowDataMapper:
             recalc_size=recalc_size,
             default_polygonizer=data.get("default_polygonizer"),
             background=data.get("window_background", [30, 30, 30]),
-            cord_new_button=data.get("cord_new_button", [0.03, 0.01, 0.04, 0.02, 0.45, 0.3])
         )
 
 @dataclass(frozen=True, slots=True)

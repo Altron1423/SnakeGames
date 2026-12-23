@@ -221,3 +221,6 @@ __marimo__/
 
 # Dataset recordings
 recordings/
+
+# psevdo code bots
+psevdo_bots/compiled/

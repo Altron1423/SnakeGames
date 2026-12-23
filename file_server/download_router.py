@@ -26,8 +26,7 @@ async def download(
     files_for_download = await TokenValidatorUseCase(request)
     target_file = files_for_download[file_id]
 
-    directory = Path("/home/altron/PycharmProjects/SnakeGames/src/data")
-    print(directory)
+    directory = Path(__file__).resolve().parents[1] / "src" / "data"
     file_path = directory / target_file
 
     if not file_path.is_file():

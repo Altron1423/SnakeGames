@@ -6,7 +6,7 @@ from libs.math import Position2
 from . import GameStartException
 from libs.save import SaveFull, MapBlock, HALF_PLATE_SIZE_V
 from libs.generators import SaveCreateTest
-from .entitys import Player, Enemy, Entity
+from .entitys import Player, Enemy
 from .. import GameDataToClientDTO, GameDataToServerDTO
 from ..Loger import loger
 from ..loaders.entity_loader import player_loader
@@ -35,6 +35,7 @@ class GameServer:
     players_in_game: dict[str, Player]
     ticker: Ticker
     game_tick: int
+    animation_tick: int
     pause: bool
 
     def __init__(self):
@@ -43,6 +44,7 @@ class GameServer:
         self.players_in_game = {}
         self.ticker = MainTicker
         self.game_tick = 0
+        self.animation_tick = 0
         self.pause = True
         loger.status("GameServer loaded complete")
 
@@ -144,15 +146,13 @@ class GameServer:
             self.map_block.spawn_fruit()
         loger.status("GameServer started")
 
-    def __print_map_in_cli__(self):
-        self.map_block.form[0][0].print_map_in_cli()
-
     def main(self):
         """The main server loop iteration."""
-        if self.ticker % 12 and not self.pause:
-            self.game_tick += 1
+        if not self.pause:
+            self.animation_tick += 1
 
-            # self.__print_map_in_cli__()
+        if self.ticker % 18 and not self.pause:
+            self.game_tick += 1
 
             if self.game_tick % 30 == 0 and not self.pause:
                 was_create = self.map_block.spawn_fruit()
@@ -171,7 +171,7 @@ class GameServer:
             elif act.action == "1":
                 self.summon_enemyTESTING(player)
             self.send_to_user(
-                player.get_data_for_client(self.game_tick),
+                player.get_data_for_client(self.game_tick, self.animation_tick),
                 user_name
             )
 
@@ -191,10 +191,3 @@ class GameServer:
         enemy = Enemy()
         enemy.position = player.position + 0
         player.map_block.add_entity(enemy)
-
-    def register_entity_in_world(self, entity: Entity) -> None:
-        """Registers an entity in the world.
-        Args:
-            entity (Entity): The entity to register.
-        """
-        entity.map_block.add_entity(entity)

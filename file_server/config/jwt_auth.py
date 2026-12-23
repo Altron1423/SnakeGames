@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import final, Literal
 from collections.abc import Sequence
 
-from pydantic import Field, PostgresDsn, computed_field
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 

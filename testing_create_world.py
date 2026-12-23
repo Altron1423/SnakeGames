@@ -1,6 +1,9 @@
 from libs import SavesManager, CreateSavesDTO
 from pathlib import Path
 
+from libs.save import SavesManager
+from libs.dtos import CreateSavesDTO
+
 if __name__ == "__main__":
     saves = SavesManager()
     saves.set_path_save(Path.cwd() / "saves")

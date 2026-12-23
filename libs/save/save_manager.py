@@ -43,7 +43,8 @@ class SavesManager:
             return
         cls.using_dir.append(cls.path_saves)
         for iPath in cls.path_saves.iterdir():
-            cls.__load_light_save(iPath)
+            if (iPath / "main.json").is_file():
+                cls.__load_light_save(iPath)
 
     @classmethod
     def get_saves_name(cls) -> list[str]:

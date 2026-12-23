@@ -1,7 +1,8 @@
 from pathlib import Path
 import json
+from pathlib import Path
 
-from libs import Version
+from .version import Version
 
 paths = ['saves_directory', 'logs_directory', 'mod_packs_directory']
 
@@ -22,6 +23,7 @@ class Core:
     mod_packs_directory: Path
     secret_code: str
     dataset_logging: bool = False #вторженец, вкл/выкл логирования текущей игры(ботом или игроком не важно) для обучения с учителем
+    bot: str = "pseudo:right"  # перекючатель логики бота <модель/псевдокод>:<имя файлика без раширения> незнаю насколько уместно каждый раз разбивать это...за то в списке всё красиво
 
     def __init__(self):
         """Initializes the Core instance by loading settings from a JSON file.

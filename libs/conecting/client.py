@@ -44,15 +44,6 @@ class ClientConnector(SocConnector):
         self.main_socket = socket(AF_INET, SOCK_STREAM)
         self.main_socket.setsockopt(IPPROTO_TCP, TCP_NODELAY, 1)
 
-    def set_data(self, dto: ConnectClientDTO):
-        """Sets the client connection data.
-
-        Args:
-            dto (ConnectClientDTO): The connection data.
-        """
-        self.game_version = dto.version
-        self.connect_data = dto
-
     def main(self, tick: int = None):
         """Main loop for the client.
 

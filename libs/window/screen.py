@@ -1,4 +1,3 @@
-from operator import truediv
 from pathlib import Path
 
 import libs.graphics.interface_elements.buttons_element as buttons
@@ -12,6 +11,7 @@ from libs.Loger import loger
 from libs.mappers.screen import WindowMapper
 from libs.math import Size2, Vector2, Position2
 from libs.window.Mouse import Mouse
+from libs.graphics import theme
 from libs.loaders import StylerLoader, ImageLoader, ManyPolygonizerLoader
 
 
@@ -54,6 +54,7 @@ class MainScreen:
         self.center_screen = self.screen_size // 2
 
         self.screenOSN = pg.display.set_mode(self.screen_size.tuple, pg.RESIZABLE, pg.FULLSCREEN)
+        pg.display.set_caption("Snake Games")
         self.screen_main = pg.Surface(self.screen_size.tuple)
         self.mouse = Mouse()
 
@@ -61,15 +62,6 @@ class MainScreen:
         self.window_manager.resize(self.screen_size)
 
         loger.status("MainScreen init complete")
-
-    def _set_start_parameters(self):
-        """Sets the initial screen parameters based on the monitor info.
-        """
-        inf = pg.display.Info()
-        self.screen_size = Size2(inf.current_w, inf.current_h) // 10
-        self.center_screen = self.screen_size // 2
-
-        loger.status("Set MainScreen parameters complete")
 
     def draw(self):
         """Draws the main screen contents.
@@ -121,15 +113,12 @@ class Window(Resizer):
     def __init__(self, manager:"WindowManager", config: WindowDTO, main_surface):
 
         surface_size = Size2(main_surface.get_size())
-        # super().__init__(*self._load_surface(config))
         window_data = config.data
         super().__init__(window_data.recalc_position, window_data.recalc_size)
-        self.cord_new_but = window_data.cord_new_button
         self.background = window_data.background
         self.name = config.name
 
         self.surface = None
-        self.mowing = False
 
         self.manager = manager
         self.button_manager = ButtonManager(manager.main_screen.mouse)
@@ -140,27 +129,10 @@ class Window(Resizer):
 
         self._menu_load(config.buttons)
 
-        self.gen_but = []
         self.first_draw_task = []
         self.second_draw_task = []
 
         loger.status(f"Window '{config.name}' init complete whis {len(self.button_manager._buttons)}")
-
-    @staticmethod
-    def _load_surface(config:dict) -> tuple[Recalc, Recalc]:
-        position = config["data"].get("window_position")
-        if position is None:
-            position = Recalc()
-        else:
-            position = Recalc.load_from_str(position)
-
-        size = config["data"].get("window_size")
-        if size is None:
-            size = Recalc(Vector2(1,1))
-        else:
-            size = Recalc.load_from_str(size)
-
-        return position, size
 
     def _menu_load(self, config: list[ButtonDTO]):
         self.button_manager.set_address(self.name)
@@ -176,23 +148,6 @@ class Window(Resizer):
             self.first_draw_task.append(task)
         elif group == 2:
             self.second_draw_task.append(task)
-
-    def move_new_button(self):
-        n = len(self.gen_but)
-
-        # x0, y0 = 100, 170
-        #
-        # dx, dy = 0, 70
-        #
-        # sx, sy = 100, 50
-        x0, y0, dx, dy, sx, sy = self.cord_new_but
-
-        if dx == None:
-            dx = -sx
-        if dy == None:
-            dy = -sy
-
-        return x0 + (dx + sx) * n, y0 + (dy + sy) * n, sx, sy
 
     def add_button(self, button_data: ButtonDTO, last_polygons:list[str] = None) -> None:
         if last_polygons is None:
@@ -234,9 +189,19 @@ class Window(Resizer):
     def draw(self, screen):
         if self.background is not None:
             self.surface.fill(self.background)
+        theme.menu(self.surface, self.name)
+        if self.name == "game_select" and not self.button_manager._buttons:
+            online = self.manager.mainWindow.name == "online_servers"
+            theme.text(self.surface, "Серверы не найдены" if online else "Нет сохранений",
+                       *self.surface.get_rect().center, 20, theme.MUTED, anchor="center")
         for i_task in self.first_draw_task:
             self.surface.blit(i_task[0], i_task[1])
         self.button_manager.draw()
+        if self.name == "game_select" and hasattr(self, "scroll_range"):
+            offset, visible, total = self.scroll_range
+            if total > visible:
+                w, h = self.surface.get_size()
+                pg.draw.rect(self.surface, theme.BLUE, (w-10, h*offset//total, 4, h*visible//total), border_radius=2)
         for i_task in self.second_draw_task:
             self.surface.blit(i_task[0], i_task[1])
         self.first_draw_task = []
@@ -248,6 +213,8 @@ class Window(Resizer):
 
     def set_surface_size(self, surface_size: Size2):
         super().set_surface_size(surface_size)
+        if self.name == "game_select" and self.size.z < 1:
+            self.size = Size2(self.size.x, 1)
         self.surface = pg.Surface(self.size.tuple, pg.SRCALPHA, 32)
         self.button_manager.set_surface(self.surface)
 
@@ -443,8 +410,8 @@ class WindowManager:
                 type="button",
                 text=buttons[i_button],
                 triggers={("m1", True): "run_function:window/save_select"},
-                position=Recalc(None, Vector2(100, 25 + i_button * 100)),
-                size=Recalc(None, Vector2(400, 75)),
+                position=Recalc(None, Vector2(20, 16 + i_button * 66)),
+                size=Recalc(Vector2(1, 0), Vector2(-40, 54)),
                 polygons_name="interface",
             )
             window.add_button(dto)

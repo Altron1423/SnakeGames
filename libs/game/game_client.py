@@ -9,7 +9,7 @@ from ..save import MapPlate, PLATE_SIZE, MapBlock
 from ..ticker import Ticker, MainTicker
 from ..math import Vector2, Position2
 from ..loaders import map_loader, map_block_loader
-from ..loaders.animator_loader import animator_loader, entity_animator_loader
+from ..loaders.animator_loader import animator_loader
 from ..loaders.entity_loader import player_loader
 from ..window.screen import Window
 from ..window.camera import Camera
@@ -27,7 +27,7 @@ class GameClient:
         send_game_data (Callable[[GameDataToServerDTO], None]): Function to send data to the server.
         window (Window): Window for rendering.
         player (ClientPlayer): Client-side representation of the player.
-        entities (dict[str, ClientEnemy]): Client-side representation of entities.
+        entities (dict[int, ClientEnemy]): Client-side representation of entities.
         action (str | None): Current player action.
     """
     camera: Camera
@@ -37,6 +37,7 @@ class GameClient:
 
     ticker: Ticker
     game_tick: int
+    animation_tick: int
 
     ai_worker: AIWorker
 
@@ -65,6 +66,8 @@ class GameClient:
         self.camera_speed = Vector2()
         self.camera_target_position = Position2()
         self.game_tick = 0
+        self.animation_tick = 0
+        self.warmup_pending = False #скип первого кадра, чтобы подгрузку псевдокода/модельки никто не видел
 
         path_proj = Path.cwd()
         for dop_path in ("src/data", "dop_assets"):
@@ -168,7 +171,7 @@ class GameClient:
             self.camera.update()
             self.interface.draw(self, self.camera.get_surface())
 
-    def update_entities(self, entities):
+    def update_entities(self, entities, animation_tick: int):
         """Synchronizes client entities with server data.
 
         Args:
@@ -198,7 +201,7 @@ class GameClient:
                 self.camera.was_new = True
             else:
                 names.remove(entity.id)
-            ent.update_from_server(entity)
+            ent.update_from_server(entity, animation_tick)
         for name in names:
             self.map_block.remove_entity(self.entities[name])
             self.entities.pop(name)
@@ -217,16 +220,24 @@ class GameClient:
 
         self.player.get_data_from_server(player_data, position)
 
+        self.entities[player_data.id].is_own = True 
+        for segment in player_data.self_segments:
+            self.entities[segment].is_own = True
+        
         if was_create:
             self.camera_target_position = self.player.position.copy()
             self.camera.set_position(self.camera_target_position)
             self.ai_worker = AIWorker(self.player)
             self.ai_worker.map_block = self.map_block
+            self.warmup_pending = True
             loger.status("Dop structure was initing after player init.")
 
     def main(self):
         """The main game loop iteration.
         """
+        if self.warmup_pending:  # подготавливаем ботов уже при создании, чтобы не смотреть на пролаг при паузе
+            self.warmup_pending = False
+            self.ai_worker.warmup()
         tf = False
         if self.ticker:
             if type(self.player) is not str:
@@ -246,18 +257,16 @@ class GameClient:
                     self.map_block = map_block_loader.get_new(act.map_block)
                     if type(self.player) is not str:
                         self.ai_worker.map_block = self.map_block
-                self.update_entities(act.entities)
+                self.animation_tick = act.animation_tick
+                self.camera.animation_tick = self.animation_tick
+                self.update_entities(act.entities, self.animation_tick)
                 self.update_player(act.player, act.position)
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
-                        # self.map_block.form[0][0].print_map_in_cli()
                         self.game_tick = act.game_tick
                         tf = True
         self.draw()
         if tf:
-            for ent in self.entities.values():
-                if ent.entity_type in ["ClientEnemy", "ClientSnakeSegment"]:
-                    ent.set_zero()
             self.ai_worker.run()
             self.action = "select"
 

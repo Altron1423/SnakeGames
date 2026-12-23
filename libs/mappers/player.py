@@ -40,6 +40,7 @@ class ClientPlayerMapper:
             dto.name,
             dto.id,
             str(dto.xp),
+            dto.self_segments,
             dto.lvl,
         ]
 
@@ -51,5 +52,6 @@ class ClientPlayerMapper:
             name=data[0],
             id=data[1],
             xp=ProgressBar.init_from_str(data[2]),
+            self_segments=data[3],
             lvl=data[3],
         )

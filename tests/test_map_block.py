@@ -20,6 +20,15 @@ class MapBlockTestCase(unittest.TestCase):
             self.block.set_chunk_on(chunk, Position2(x, 0))
             self.chunks.append(chunk)
 
+    def test_legacy_fruit_overflow(self):
+        for chunk in self.chunks:
+            chunk.fruit_weights = None
+            chunk.height_map = [[1] * 16 for _ in range(16)]
+        with patch("libs.save.map_block.choices", side_effect=lambda cells, **kw: cells[:1]):
+            for _ in range(3):
+                self.assertTrue(self.block.add_fruit(Fruit("fruits")))
+        self.assertEqual([chunk.get_fruit_count for chunk in self.chunks], [2, 1])
+
     def test_new_registered_fruit_uses_common_layer(self):
         from libs.game.entitys.fruit import BONUS_SCORE_MAP, BONUS_TEXTURE_MAP
         self.block.fruit_settings = {k: dict(enabled=False) for k in BONUS_SCORE_MAP}
