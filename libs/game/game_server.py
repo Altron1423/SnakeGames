@@ -147,7 +147,7 @@ class GameServer:
 
     def main(self):
         """The main server loop iteration."""
-        if self.ticker % 12 and not self.pause:
+        if self.ticker % 17 and not self.pause:
             self.game_tick += 1
 
             # self.__print_map_in_cli__()
