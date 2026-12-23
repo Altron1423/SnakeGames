@@ -22,6 +22,8 @@ class Player(Entity):
     color: str
     last_map_block: MapBlock
 
+    self_segments: list[int]
+
     body: list[SnakeSegment]
 
     INITIAL_LENGTH = 3
@@ -69,6 +71,8 @@ class Player(Entity):
         ]
         if len(self.body) > 0:
             self.body[-1].color = "t"
+
+        self.self_segments = [segment.id for segment in self.body]
         return self
 
     def transition_to(self, map_block: MapBlock):
@@ -187,6 +191,9 @@ class Player(Entity):
                 )
             )
             self.body[-1].color = "t"
+
+            self.self_segments.append(self.body[-1].id)
+            
             print([e.color for e in self.body])
             print("Grow finish")
 
@@ -242,6 +249,7 @@ class Player(Entity):
             name=self.name,
             id=self.id,
             xp=self.xp,
+            self_segments=self.self_segments,
             lvl=self.lvl,
         )
 
@@ -254,4 +262,3 @@ class Player(Entity):
         player.last_input_game_tick = self.last_input_game_tick
         player.body = [segment.__copy__() for segment in self.body]
         return player
-

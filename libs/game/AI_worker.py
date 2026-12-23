@@ -11,13 +11,34 @@ from .entitys import ClientPlayer
 
 SV = 21
 CONSTANTS = {
-    "Grass": 1,
-    "Wall": 2,
-    "Fruit": 3,
-    "Snake": 4,
-    "Self": 5,
+    "Grass": 00,
+    "Wall": 10,
+
+    "SelfHed": 11,
+    "SelfSegment": 12,
+    "Snake": 13,
+    "Segment": 14,
+
+
+    # пока что только 2 фрукта...
+#    "Fruit": 20,
+    "Fruit1": 21,
+    "Fruit2": 22,
+#    "Fruit3": 23,
+#    "Fruit4": 24,
+#    "Fruit5": 25,
 }
-SEE_PIPELINE = [2, 4, 3, 1]
+SEE_PIPELINE = [10, 11, 12, 13, 14] + list(range(10)) + [00]
+
+# CONSTANTS = {
+#     "Grass": 1,
+#     "Wall": 2,
+#     "Fruit": 3,
+#     "Snake": 4,
+#     "Self": 5,
+# }
+# SEE_PIPELINE = [2, 4, 3, 1]
+
 CONSTANTS_VALUES = list(CONSTANTS.values())
 
 class PositionData:
@@ -36,27 +57,40 @@ class PositionData:
 
     def __eq__(self, other: int) -> bool:
         if not self._available:
-            if other == 2:
-                return True
-            return False
+            return other == CONSTANTS["Wall"]
 
         if other not in CONSTANTS_VALUES:
             return False
 
-        if other == 1:
+        if other == CONSTANTS["Grass"]:
             return self.plate.name == "test_plate1" or self.plate.name == "test_spawn"
-        elif other == 2:
+        elif other == CONSTANTS["Wall"]:
             return self.plate.name == "test_plate2"
-        elif other == 3:
-            for entity in self.plate.entities:
-                if entity.entity_type == "ClientFruit":
-                    return True
+        elif other // 10 % 10 == 1:
+            en = other % 10
+            for entity in self.plate.entities: # перебирает все энтити на клетке plate позишндаты.
+                # Определение по телу свой - чужой
+                match en:
+                    case 1:
+                        return entity.entity_type == "ClientEnemy"  and entity.is_own ==True        # Своё тело
+                    case 2:
+                        return entity.entity_type == "ClientSnakeSegment" and entity.is_own == True   # Своё тело
+                    case 3:
+                        return entity.entity_type == "ClientEnemy" and entity.is_own == False          # Другое тело
+                    case 4:
+                        return entity.entity_type == "ClientSnakeSegment" and entity.is_own == False   # Другое тело
+                return True
             return False
-        elif other == 4:
+        elif other // 10 % 10 == 2:
+            fr = other % 10
             for entity in self.plate.entities:
-                # print(entity.entity_type)
-                if entity.entity_type in ("ClientPlayer", "ClientEnemy", "ClientSnakeSegment"):
-                    return True
+                # Проверить тип фрукта по коду.
+                match fr:
+                    case 1:
+                        return entity.entity_type == "ClientFruit" and entity.bonus_type == "growth"
+                    case 2:
+                        return entity.entity_type == "ClientFruit" and entity.bonus_type == "fruits"
+                return True
             return False
         return False
 

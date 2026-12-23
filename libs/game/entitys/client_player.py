@@ -28,6 +28,7 @@ class ClientPlayer(Player):
         self.name = dto.name
         self.id = dto.id
         self.xp = dto.xp
+        self.self_segments = list(dto.self_segments)
         self.lvl = dto.lvl
         self.__move_on_positions__(position)
 

@@ -20,4 +20,5 @@ class ClientPlayerDTO:
     name: str
     id: int
     xp: "ProgressBar"
+    self_segments: list[int]
     lvl: int

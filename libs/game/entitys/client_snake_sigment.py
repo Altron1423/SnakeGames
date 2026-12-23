@@ -11,6 +11,7 @@ class ClientSnakeSegment(SnakeSegment):
 
     entity_type: str = "ClientSnakeSegment"
     animator: EntityAnimator | None
+    is_own: bool = False
 
     def __init__(self):
         """Initializes a new ClientFruit instance.
