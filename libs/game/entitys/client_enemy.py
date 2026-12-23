@@ -16,6 +16,7 @@ class ClientEnemy(Enemy):
     last_direction_view: str
     animator: EntityAnimator | None
     color: str
+    is_own: bool = False
 
     def __init__(self):
         super().__init__()

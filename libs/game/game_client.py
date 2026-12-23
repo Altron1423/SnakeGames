@@ -25,7 +25,7 @@ class GameClient:
         send_game_data (Callable[[GameDataToServerDTO], None]): Function to send data to the server.
         window (Window): Window for rendering.
         player (ClientPlayer): Client-side representation of the player.
-        entities (dict[str, ClientEnemy]): Client-side representation of entities.
+        entities (dict[int, ClientEnemy]): Client-side representation of entities.
         action (str | None): Current player action.
     """
     camera: Camera
@@ -204,6 +204,10 @@ class GameClient:
 
         self.player.get_data_from_server(player_data, position)
 
+        self.entities[player_data.id].is_own = True 
+        for segment in player_data.self_segments:
+            self.entities[segment].is_own = True
+        
         if was_create:
             self.camera_target_position = self.player.position
             self.camera.set_position(self.camera_target_position)
