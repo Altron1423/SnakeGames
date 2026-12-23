@@ -128,6 +128,7 @@ class Camera:
     # player_animator: EntityAnimator
     entities: dict[str, ClientEnemy]
     was_new: bool = False
+    animation_tick: int = 0
 
     get_info_positon: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]
 
@@ -200,7 +201,7 @@ class Camera:
                     )
                     pg.draw.rect(self.surface, (255, 0, 0), pos_plate_draw, 2)
 
-    def _draw_animated_entity(self, entity: ClientEnemy):
+    def _draw_animated_entity(self, entity: ClientEnemy, animation_tick: int | None = None):
         """Draws one client entity using its own EntityAnimator."""
         # entity.set_scale(self.scale)
         if entity.animator is None:
@@ -211,7 +212,7 @@ class Camera:
             self.plate_size * self.center_pos
             + (entity.position - self.position) * self.scale
         )
-        surface = entity.get_surface()
+        surface = entity.get_surface(animation_tick)
         if surface is not None:
             self.surface.blit(
                 surface,
@@ -226,13 +227,13 @@ class Camera:
             # pg.draw.rect(self.surface, (0, 255, 0),
             #              _rect, 5)
 
-    def draw_entity(self, entity: ClientEnemy):
+    def draw_entity(self, entity: ClientEnemy, animation_tick: int | None = None):
         """Draws a remote entity and each of its body segment entities."""
-        self._draw_animated_entity(entity)
+        self._draw_animated_entity(entity, animation_tick)
 
-    def draw_entities(self):
+    def draw_entities(self, animation_tick: int | None = None):
         for name, entity in self.entities.items():
-            self.draw_entity(entity)
+            self.draw_entity(entity, animation_tick)
 
     def get_surface(self):
         return self.surface
@@ -301,7 +302,7 @@ class Camera:
             self.__update_entities__()
         self.update_map()
         self.draw()
-        self.draw_entities()
+        self.draw_entities(self.animation_tick)
 
     def add_tile(self, position: Position2, map_plate: tuple):
         """Adds a tile to the map at the specified position.

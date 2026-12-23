@@ -31,7 +31,7 @@
       "dt": {
         "texture": "snake_tail",
         "length": 6,
-        "speed": 3 ,
+        "speed": 3,
         "line": 0
       },
       "lt": {

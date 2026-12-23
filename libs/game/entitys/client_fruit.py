@@ -21,7 +21,7 @@ class ClientFruit(Fruit):
         super().__init__(bonus_type)
         self.animator = entity_animator_loader.get_new(self.animator_name)
 
-    def update_from_server(self, data: EntityToClientDTO):
+    def update_from_server(self, data: EntityToClientDTO, animation_tick: int = 0):
         """Updates the fruit's state from server data.
 
         Args:
@@ -40,7 +40,7 @@ class ClientFruit(Fruit):
         if self.animator is not None:
             self.animator.set_scale(scale)
 
-    def get_surface(self):
+    def get_surface(self, animation_tick: int | None = None):
         """Gets the current surface for rendering the fruit.
 
         Returns:
@@ -48,4 +48,4 @@ class ClientFruit(Fruit):
         """
         if self.animator is None:
             return None
-        return self.animator.get_surface()
+        return self.animator.get_surface(animation_tick)
