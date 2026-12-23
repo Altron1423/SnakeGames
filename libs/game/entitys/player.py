@@ -147,7 +147,7 @@ class Player(Entity):
            # print("KABOOM!!", self.name, collected_fruit)
             self.dead()
             if collected_fruit != None:
-                collected_fruit.get_parent.add_xp(666)
+                collected_fruit.get_mainclass().add_xp(666)
             return
 
         for index in range (len(self.body)-1, -1, -1):
