@@ -205,6 +205,16 @@ class AIWorker:
         self.model_bot = None
         self.model_bot_name = None
 
+    def warmup(self):
+        """Заранее компилирует бота и грузит модель, пока игра на паузе. Без него был пролаг на 2с при 1ом снятии с паузы"""
+        self.map.clear()
+        self.map.get_matrix_map()
+        if CORE.bot.startswith("model:"):
+            self._get_model_bot()
+            return
+        self._get_function()(self.snake, self.map)
+        self.snake.action = "up"
+
     def run(self):
         self.map.clear()
         matr = self.map.get_matrix_map()

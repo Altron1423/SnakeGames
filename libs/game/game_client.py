@@ -63,6 +63,7 @@ class GameClient:
         self.camera_speed = Vector2()
         self.camera_target_position = Position2()
         self.game_tick = 0
+        self.warmup_pending = False #скип первого кадра, чтобы подгрузку псевдокода/модельки никто не видел
 
         path_proj = Path.cwd()
         for dop_path in ("src/data", "dop_assets"):
@@ -209,11 +210,15 @@ class GameClient:
             self.camera.set_position(self.camera_target_position)
             self.ai_worker = AIWorker(self.player)
             self.ai_worker.map_block = self.map_block
+            self.warmup_pending = True
             loger.status("Dop structure was initing after player init.")
 
     def main(self):
         """The main game loop iteration.
         """
+        if self.warmup_pending:  # подготавливаем ботов уже при создании, чтобы не смотреть на пролаг при паузе
+            self.warmup_pending = False
+            self.ai_worker.warmup()
         tf = False
         if self.ticker:
             if type(self.player) is not str:
