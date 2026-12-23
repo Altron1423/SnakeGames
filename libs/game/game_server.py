@@ -6,7 +6,7 @@ from libs.math import Position2
 from . import GameStartException
 from libs.save import SaveFull, MapBlock, HALF_PLATE_SIZE_V
 from libs.generators import SaveCreateTest
-from .entitys import Player, Enemy, Entity, Fruit
+from .entitys import Player, Enemy, Fruit
 from .. import GameDataToClientDTO, GameDataToServerDTO
 from ..Loger import loger
 from ..loaders.entity_loader import player_loader
@@ -144,9 +144,6 @@ class GameServer:
         self.map_block = self.save.spawn_map_block
         loger.status("GameServer started")
 
-    def __print_map_in_cli__(self):
-        self.map_block.form[0][0].print_map_in_cli()
-
     def main(self):
         """The main server loop iteration."""
         if not self.pause:
@@ -154,8 +151,6 @@ class GameServer:
 
         if self.ticker % 18 and not self.pause:
             self.game_tick += 1
-
-            # self.__print_map_in_cli__()
 
             if self.game_tick % 30 == 0 and not self.pause:
                 was_create = self.map_block.add_fruit(Fruit("fruits"))
@@ -194,10 +189,3 @@ class GameServer:
         enemy = Enemy()
         enemy.position = player.position + 0
         player.map_block.add_entity(enemy)
-
-    def register_entity_in_world(self, entity: Entity) -> None:
-        """Registers an entity in the world.
-        Args:
-            entity (Entity): The entity to register.
-        """
-        entity.map_block.add_entity(entity)

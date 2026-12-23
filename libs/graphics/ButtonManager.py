@@ -256,7 +256,6 @@ class ButtonManager:
             else:
                 mouse_pos = Position2(-1000, 1000)
             self.active_button = self._testing_activ(mouse_pos)
-            self.mouse.add_button(self.get_button(self.active_button))
             for i, butt in enumerate(self._buttons):
                 butt.draw(self.surface, self.active_button == i)
 

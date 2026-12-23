@@ -1,7 +1,8 @@
 from pathlib import Path
 import json
+from pathlib import Path
 
-from libs import Version
+from .version import Version
 
 paths = ['saves_directory', 'logs_directory', 'mod_packs_directory']
 

@@ -42,7 +42,6 @@ class App(Application):
             "toggle_bot": [self.toggle_bot, None],
         }
         test = {
-            "test_function": [lambda bat: print(bat), None],
             "action_1": [self.action_1, None]
         }
         self.add_functions({
@@ -57,10 +56,6 @@ class App(Application):
             password=CORE.secret_code
         )
         self.save_manager.set_path_save(self.path.joinpath(CORE.saves_directory))
-
-    # def key_press(self, key: str, key_down: bool):
-    #     if self.client_game is not None:
-    #         self.client_game.key_press(key, key_down)
 
     def run_more(self):
         if self.run_game:

@@ -1,7 +1,7 @@
 from .save import *
 from .connects import (
     AddressConnectDTO, GameDataToServerDTO, GameDataToClientDTO,
-    ConnectServerDTO, ConnectClientDTO, ServerAssetsDTO
+    ConnectServerDTO, ConnectClientDTO
 )
 
 from .screen import (
@@ -22,5 +22,4 @@ from .dimension import DimensionConfigDTO
 from .map_block import MapBlockConfigDTO
 from .map_chunk import MapChunkConfigDTO
 from .map_plate import MapPlateConfigDTO
-
 from .tile_map import TileMapDTO

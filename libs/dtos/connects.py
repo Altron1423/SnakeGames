@@ -12,11 +12,9 @@ class AddressConnectDTO:
     Attributes:
         ip (str): IP address.
         port (int | None): Port number. Defaults to None.
-        mac (str | None): MAC address. Defaults to None.
-    """
+        """
     ip: str
     port: int | None = None
-    mac: str | None = None
 
 
 @dataclass
@@ -31,11 +29,6 @@ class ConnectServerDTO:
     version: Version
     name: str
     address: AddressConnectDTO | None = None
-
-
-@dataclass
-class ServerAssetsDTO:
-    using_assets: list[str]
 
 
 @dataclass

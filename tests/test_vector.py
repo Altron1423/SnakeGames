@@ -1,6 +1,6 @@
-from .Vector2 import Vector2
-from .Size import Size2
-from .Position import Position2
+from libs.math.Vector2 import Vector2
+from libs.math.Size import Size2
+from libs.math.Position import Position2
 
 def test_eq_vector():
     assert Vector2(1, 2) == Vector2(1, 2)

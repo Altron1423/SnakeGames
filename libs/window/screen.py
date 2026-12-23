@@ -1,4 +1,3 @@
-from operator import truediv
 from pathlib import Path
 
 import libs.graphics.interface_elements.buttons_element as buttons
@@ -62,15 +61,6 @@ class MainScreen:
 
         loger.status("MainScreen init complete")
 
-    def _set_start_parameters(self):
-        """Sets the initial screen parameters based on the monitor info.
-        """
-        inf = pg.display.Info()
-        self.screen_size = Size2(inf.current_w, inf.current_h) // 10
-        self.center_screen = self.screen_size // 2
-
-        loger.status("Set MainScreen parameters complete")
-
     def draw(self):
         """Draws the main screen contents.
         """
@@ -121,15 +111,12 @@ class Window(Resizer):
     def __init__(self, manager:"WindowManager", config: WindowDTO, main_surface):
 
         surface_size = Size2(main_surface.get_size())
-        # super().__init__(*self._load_surface(config))
         window_data = config.data
         super().__init__(window_data.recalc_position, window_data.recalc_size)
-        self.cord_new_but = window_data.cord_new_button
         self.background = window_data.background
         self.name = config.name
 
         self.surface = None
-        self.mowing = False
 
         self.manager = manager
         self.button_manager = ButtonManager(manager.main_screen.mouse)
@@ -140,27 +127,10 @@ class Window(Resizer):
 
         self._menu_load(config.buttons)
 
-        self.gen_but = []
         self.first_draw_task = []
         self.second_draw_task = []
 
         loger.status(f"Window '{config.name}' init complete whis {len(self.button_manager._buttons)}")
-
-    @staticmethod
-    def _load_surface(config:dict) -> tuple[Recalc, Recalc]:
-        position = config["data"].get("window_position")
-        if position is None:
-            position = Recalc()
-        else:
-            position = Recalc.load_from_str(position)
-
-        size = config["data"].get("window_size")
-        if size is None:
-            size = Recalc(Vector2(1,1))
-        else:
-            size = Recalc.load_from_str(size)
-
-        return position, size
 
     def _menu_load(self, config: list[ButtonDTO]):
         self.button_manager.set_address(self.name)
@@ -176,23 +146,6 @@ class Window(Resizer):
             self.first_draw_task.append(task)
         elif group == 2:
             self.second_draw_task.append(task)
-
-    def move_new_button(self):
-        n = len(self.gen_but)
-
-        # x0, y0 = 100, 170
-        #
-        # dx, dy = 0, 70
-        #
-        # sx, sy = 100, 50
-        x0, y0, dx, dy, sx, sy = self.cord_new_but
-
-        if dx == None:
-            dx = -sx
-        if dy == None:
-            dy = -sy
-
-        return x0 + (dx + sx) * n, y0 + (dy + sy) * n, sx, sy
 
     def add_button(self, button_data: ButtonDTO, last_polygons:list[str] = None) -> None:
         if last_polygons is None:

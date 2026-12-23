@@ -13,7 +13,6 @@ class Mouse:
         shift_main_screen (Position2): The shift applied to the mouse position for the main screen.
         scale (int): The scaling factor for the mouse position.
         address_data (dict[str, Screen]): A mapping of screen names to their Screen data.
-        buttons (list): A list of active buttons.
     """
 
 
@@ -23,7 +22,6 @@ class Mouse:
     shift_main_screen: Position2
     scale: int
     address_data: dict[str, Screen]
-    buttons: list
 
     def __init__(self):
         """Initializes the Mouse instance with default values.
@@ -34,7 +32,6 @@ class Mouse:
         self.shift_main_screen = Position2(0, 0)
         self.scale = 1
         self.address_data = {}
-        self.buttons = []
 
     def set_absolute(self, position: Position2):
         """Sets the absolute mouse position and updates the on-screen position.
@@ -44,22 +41,6 @@ class Mouse:
         """
         self.absolute = position
         self.position_on_screen = (self.absolute - self.shift_main_screen) // self.scale
-
-    def update_screen_data(self, shift_position: Position2, scale: int = None, address: str = "main"):
-        """Updates the scaling and shift parameters for a specific screen address.
-
-        Args:
-            shift_position (Position2): The shift to apply to the screen.
-            scale (int, optional): The new scale factor. Defaults to None.
-            address (str): The name of the screen address. Defaults to "main".
-        """
-        if address == "main":
-            if scale is not None:
-                self.scale = scale
-            self.shift_main_screen = shift_position
-        elif address in self.address_data.keys():
-            self.address_data[address].move(shift_position)
-            self.address_data[address].rescale(scale)
 
     def update(self):
         """Updates the mouse position based on current mouse state.
@@ -99,50 +80,6 @@ class Mouse:
         screen = self.Screen()
         screen.set_parameters(**data)
         self.address_data[address] = screen
-
-    def add_button(self, button):
-        """Adds a button to the list of active buttons.
-
-        Args:
-            button: The button to add.
-        """
-        if button is not None:
-            self.buttons.append(button)
-
-    def interactive(self, event):
-        """Processes interaction events like mouse button presses.
-
-        Args:
-            event (pygame.event.Event): The event to process.
-        """
-        if event.type == 1025:  # MOUSEBUTTONDOWN
-            self.select(event.button)
-        elif event.type == 1026:  # MOUSEBUTTONUP
-            self.unselect(event.button)
-            self.un_hold()
-
-    def select(self, button):
-        """Selects a button.
-
-        Args:
-            button: The button to select.
-        """
-        ...
-
-    def unselect(self, button):
-        """Unselects a button.
-
-        Args:
-            button: The button to unselect.
-        """
-        ...
-
-    def un_hold(self):
-        """Resets all held buttons and clears the buttons list.
-        """
-        for button in self.buttons:
-            button.un_hold()
-        self.buttons = []
 
     def __get_mouse_position__(self):
         """Gets the current mouse position from pygame.
@@ -185,19 +122,3 @@ class Mouse:
                 self.scale = scale
             if scaling is not None:
                 self.scaling = scaling
-
-        def rescale(self, scale: int):
-            """Rescales the screen.
-
-            Args:
-                scale (int): The new scale factor.
-            """
-            self.scale = scale
-
-        def move(self, position: Position2):
-            """Moves the screen's shift position.
-
-            Args:
-                position (Position2): The new shift position.
-            """
-            self.shift = position

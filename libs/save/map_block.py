@@ -67,16 +67,6 @@ class MapBlock:
         self.generator_x = self.generator_y = lambda a, b: randint(a, b)
         self.fruits_on_chunk = {}
 
-    def set_form(self, form: list[list[MapChunk | None]]):
-        """Sets the chunk matrix for the map block.
-
-        Args:
-            form (list[list[MapChunk | None]]): The new chunk matrix.
-        """
-        for z in range(self.size.z):
-            for x in range(self.size.x):
-                self.form[z][x] = form[z][x]
-
     def set_chunk_on(
             self,
             chunk: MapChunk | None,
@@ -123,15 +113,8 @@ class MapBlock:
 
         If no players are in the block, no updates are performed.
         """
-        if len(self.players_in_game) == 0 and False:
-            return
-
         self.entities_dto = []
         self.entities_ranges = {}
-        # for player in self.players_in_game:
-        #     self.entities_dto.append(
-        #         player.get_light_data()
-        #     )
         for enemy in self.enemies:
             self.entities_dto.append(
                 enemy.get_light_data()
@@ -243,9 +226,6 @@ class MapBlock:
         """Crates a fruit in the block."""
         x = self.generator_x(0, self.size.x-1)
         z = self.generator_y(0, self.size.z-1)
-
-        # Для быстрого теста в игре
-        x = z = 0
 
         fined = False
         chunk_position = Position2(x, z)

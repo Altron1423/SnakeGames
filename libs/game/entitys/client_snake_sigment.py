@@ -33,9 +33,6 @@ class ClientSnakeSegment(SnakeSegment):
             if moved:
                 self.animator.restart_animation(animation_tick)
 
-    def set_zero(self):
-        self.animator.tick._tick_ = 0
-
     @property
     def direction_view(self) -> str:
         if self.orientation.x > 0:

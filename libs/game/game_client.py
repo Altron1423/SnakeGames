@@ -8,7 +8,7 @@ from ..save import MapPlate, PLATE_SIZE, MapBlock
 from ..ticker import Ticker, MainTicker
 from ..math import Vector2, Position2
 from ..loaders import map_loader, map_block_loader
-from ..loaders.animator_loader import animator_loader, entity_animator_loader
+from ..loaders.animator_loader import animator_loader
 from ..loaders.entity_loader import player_loader
 from ..window.screen import Window
 from ..window.camera import Camera
@@ -246,7 +246,6 @@ class GameClient:
                 self.update_player(act.player, act.position)
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
-                        # self.map_block.form[0][0].print_map_in_cli()
                         self.game_tick = act.game_tick
                         tf = True
         self.draw()

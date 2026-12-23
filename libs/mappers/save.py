@@ -48,29 +48,6 @@ class SaveMapper:
         )
 
     @staticmethod
-    def save_to_dto(save) -> DataSaveDTO:
-        """Converts a Save object to a DataSaveDTO.
-
-        Args:
-            save: The save object.
-
-        Returns:
-            DataSaveDTO: The reconstructed DataSaveDTO.
-        """
-        changes_plates = {}
-        for position in save.size:
-            plate = save.get_plate(position)
-            if plate.changeable:
-                changes_plates[str(position)] = str(plate)
-        return DataSaveDTO(
-            name=save.name,
-            version=save.version,
-            description=save.description,
-            last_open=save.last_open,
-            created=save.created,
-        )
-
-    @staticmethod
     def update_from_dto(save, dto: DataSaveDTO) -> None:
         """Updates a Save object from a DataSaveDTO.
 

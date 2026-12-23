@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from libs.dtos.entity import EntityToClientDTO
 from libs.math import Position2, Vector2

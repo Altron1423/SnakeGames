@@ -40,19 +40,6 @@ def get_sign(x: int | float) -> int:
     return 0
 
 
-def set_sign_from(to_sign: int, front_sign: int) -> int:
-    """Calculates a sign based on another sign and a reference sign.
-
-    Args:
-        to_sign (int): The sign to be modified.
-        front_sign (int): The sign to use for calculation.
-
-    Returns:
-        int: The resulting sign.
-    """
-    return to_sign * get_sign(front_sign)
-
-
 def get_name(map_plate: tuple[MapPlate, int] | None) -> str | None:
     """Gets the name (texture) of a map plate if it is on layer 2.
 
@@ -251,16 +238,6 @@ class Camera:
         Returns:
             Position2: The movement vector.
         """
-        # move_on = Position2(
-        #     self.target_position.x
-        # )
-        # x = self.target_position - self.position
-        # zone = Position2(
-        #     set_sign_from(self.save_zone.x, x.x),
-        #     set_sign_from(self.save_zone.z, x.z)
-        # )
-        # if self.target_position - self.position < self.save_zone:
-        # print(self.target_position - self.position, self.save_zone)
         move_on = (self.target_position - self.position) // 10
         return move_on
 

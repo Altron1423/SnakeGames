@@ -5,7 +5,7 @@ import json
 from libs import loger, GameDataToClientMapper, GameDataToClientDTO
 
 from libs.dtos import (
-    ConnectServerDTO, ConnectClientDTO, ServerAssetsDTO,
+    ConnectServerDTO, ConnectClientDTO,
     GameDataToServerDTO,  
 )
 from libs.mappers import (
