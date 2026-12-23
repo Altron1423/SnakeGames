@@ -2,8 +2,9 @@ from libs.snake_ai.train_model import main
 
 RECORDINGS = [
     "session_20261221_024220.jsonl",
+    "session_20261223_040829.jsonl",
 ]
-MODEL_NAME = "tree_v0_test"
+MODEL_NAME = "tree_himera"
 TRAINER = "tree"
 
 
