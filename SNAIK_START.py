@@ -3,6 +3,7 @@ import pygame as pg
 from libs import GameServer, GameClient, loger
 from libs.dtos import ConnectClientDTO, ConnectServerDTO
 from libs.Core import CORE
+from libs.snake_ai.policies import label, next_policy
 from libs.conecting import ServerConnector, ClientConnector
 
 pg.init()
@@ -210,8 +211,8 @@ class App(Application):
         loger.status(f"Логирование датасета: {state}")
 
     def toggle_bot(self, bat: Button = None):
-        CORE.bot = "model" if CORE.bot == "pseudo" else "pseudo"
-        state = "модель" if CORE.bot == "model" else "псевдокод"
+        CORE.bot = next_policy(CORE.bot)
+        state = label(CORE.bot)
         if bat is not None:
             bat.set_text(f"Бот: {state}")
         loger.status(f"Бот: {state}")

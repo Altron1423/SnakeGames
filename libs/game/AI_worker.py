@@ -6,6 +6,7 @@ from libs.math import Vector2, Position2, Size2
 from .. import MapBlock, MapPlate, PLATE_SIZE, CORE
 from ..snake_ai import DatasetRecorder # вторженец для бота
 from ..snake_ai.model_bot import ModelBot
+from ..snake_ai.policies import COMPILED_DIR, MODELS_DIR, PSEUDO_DIR
 from .entitys import ClientPlayer
 
 SV = 21
@@ -191,33 +192,27 @@ class Map:
 class AIWorker:
     snake: Snake
     map: Map
-    compilator: Compilator
-    function: Callable
+    functions: dict[str, Callable]
     dataset_recorder: DatasetRecorder | None
     model_bot: ModelBot | None
+    model_bot_name: str | None
 
     def __init__(self, player: ClientPlayer):
         self.snake = Snake(player)
         self.map = Map(self.snake)
-        self.compilator = Compilator(
-            Path().cwd() / "python_compile_code.py"
-        )
-        self.compilator.set_constants(CONSTANTS)
-        self.compilator.compile(
-            Path().cwd() / "psevdo_code.py"
-        )
-        self.function = self.compilator.load()
+        self.functions = {}
         self.dataset_recorder = None
         self.model_bot = None
+        self.model_bot_name = None
 
     def run(self):
         self.map.clear()
         matr = self.map.get_matrix_map()
 
-        if CORE.bot == "model": # смотрим режим, идём по пути МЛ бота или псевдокод бота
+        if CORE.bot.startswith("model:"): # смотрим режим, идём по пути МЛ бота или псевдокод бота
             self.snake.action = self._get_model_bot().predict(matr)
         else:
-            self.function(self.snake, self.map)
+            self._get_function()(self.snake, self.map)
 
         action = self.snake.action
 
@@ -234,10 +229,20 @@ class AIWorker:
             self.dataset_recorder.close()
             self.dataset_recorder = None
 
+    def _get_function(self) -> Callable:
+        name = CORE.bot.split(":", 1)[1]
+        if name not in self.functions:
+            compilator = Compilator(COMPILED_DIR / f"{name}.py")
+            compilator.set_constants(CONSTANTS)
+            compilator.compile(PSEUDO_DIR / f"{name}.py")
+            self.functions[name] = compilator.load()
+        return self.functions[name]
+
     def _get_model_bot(self) -> ModelBot:
-        if self.model_bot is None: # заглушка ена 1 единственную модель
-            path = Path.cwd() / "models" / "tree_v0_test.joblib"
-            self.model_bot = ModelBot(path)
+        name = CORE.bot.split(":", 1)[1]
+        if self.model_bot is None or self.model_bot_name != name:
+            self.model_bot = ModelBot(MODELS_DIR / f"{name}.joblib")
+            self.model_bot_name = name
         return self.model_bot
 
     @property
