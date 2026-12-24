@@ -139,6 +139,7 @@ class Camera:
             player_animator (EntityAnimator): The animator for the player.
         """
         self.window = window
+        window.camera = self
         self.get_info_positon = func
         self.entities = {}
         self.target_position = self.position = Position2()
@@ -231,6 +232,17 @@ class Camera:
     def set_position(self, position: Position2):
         self.target_position = position.copy()
         self.position = position.copy()
+
+    def zoom(self, direction: int):
+        """Changes visible plate count: wheel up zooms in, wheel down zooms out."""
+        if direction == 0:
+            return
+        step = 1 if direction > 0 else -1
+        new_count = max(6, min(48, self.count_plate_width - step))
+        if new_count == self.count_plate_width:
+            return
+        self.count_plate_width = new_count
+        self.set_surface_size()
 
     def move_on(self) -> Position2:
         """Calculates the movement vector from the current position to the target position.

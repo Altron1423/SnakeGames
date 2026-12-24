@@ -62,6 +62,10 @@ class Application:
                         self.key_press(event.key, event.type == pg.KEYDOWN)
                     elif event.type == pg.MOUSEBUTTONDOWN or event.type == pg.MOUSEBUTTONUP:
                         self.main_screen.window_manager.select(event)
+                    elif event.type == pg.MOUSEWHEEL:
+                        camera = getattr(self.main_screen.window_manager.mainWindow, "camera", None)
+                        if camera is not None:
+                            camera.zoom(event.y)
                     elif event.type == pg.VIDEORESIZE:
                         self.main_screen.resize_main_screen(Size2(event.size))
 
