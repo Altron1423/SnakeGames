@@ -99,7 +99,7 @@ class PositionData:
                     case 4:
                         return entity.entity_type == "ClientSnakeSegment" and entity.is_own == False   # Другое тело
                     case 5:
-                        return entity.entity_type == "ClientEnemy" or entity.entity.type == "ClientSnakeSegment"
+                        return entity.entity_type == "ClientEnemy" or entity.entity_type == "ClientSnakeSegment"
                 return True
             return False
         elif other // 10 % 10 == 2:

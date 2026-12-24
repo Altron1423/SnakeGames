@@ -207,9 +207,10 @@ class GameClient:
 
         self.player.get_data_from_server(player_data, position)
 
-        self.entities[player_data.id].is_own = True 
-        for segment in player_data.self_segments:
-            self.entities[segment].is_own = True
+        if player_data.id >= 0:
+            self.entities[player_data.id].is_own = True
+            for segment in player_data.self_segments:
+                self.entities[segment].is_own = True
         
         if was_create:
             self.camera_target_position = self.player.position
@@ -254,7 +255,7 @@ class GameClient:
                         tf = True
         self.draw()
         if tf:
-            # self.map_block.form[0][0].print_map_in_cli()
+            self.map_block.form[0][0].print_map_in_cli()
             self.ai_worker.run()
             self.action = "select"
 
