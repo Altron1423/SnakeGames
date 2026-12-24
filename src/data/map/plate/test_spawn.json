@@ -4,7 +4,7 @@
     "name": "test_spawn",
     "type": "spawn",
     "changeable": true,
-    "color": [0, 0, 255],
+    "color": [50, 50, 50],
     "texture": null,
     "layer": 1
   }
