@@ -12,13 +12,13 @@ from .entitys import ClientPlayer
 
 SV = 21
 CONSTANTS = {
-    "Grass": 00,
+    "Void": 00,
     "Wall": 10,
 
-    "SelfHed": 11,
+    "SelfHead": 11,
     "SelfSegment": 12,
-    "Snake": 13,
-    "Segment": 14,
+    "Other": 13,
+    "OtherSegment": 14,
 
     "Fruit": 20,
     "Fruit1": 21,
@@ -31,13 +31,13 @@ SEE_PIPELINE = [10, 11, 12, 13, 14] + list(range(10)) + [00]
 
 CONSTANTS_TRANSLATE ={
 
-    "Трава": 00,
+    "Пусто": 00,
     "Стена": 10,
 
-    "Голова": 11,
-    "Тело": 12,
-    "Змея": 13,
-    "Телозмеи": 14,
+    "СвояГолова": 11,
+    "СвоёТело": 12,
+    "ЧужаяГолова": 13,
+    "ЧужоеТело": 14,
 
     "Фрукт": 20,
     "Фрукт1": 21,
@@ -52,7 +52,7 @@ for key, value in CONSTANTS.items():
     FULL_CONSTANTS[key] = value
 
 
-for key, value in CONSTANTS_TRANSLATE():
+for key, value in CONSTANTS_TRANSLATE.items():
     FULL_CONSTANTS[key] = value
 
 

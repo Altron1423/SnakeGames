@@ -129,11 +129,11 @@ def run(snake, map):""".format(**self.constants)
 
         line = line.strip(" ")
 
-        if line.find("Right()") != -1 or line.find("Вправо()")!=1:
+        if line.find("Right()") != -1 or line.find("Вправо()")!= -1:
             line = line.replace("Right()", "snake.Right()")
             line = line.replace("Вправо()", "snake.Right()")
             lines = [f"{shift}{line}", f"{shift}return"]
-        elif line.find("Left()") != -1 or line.find("Влево()")!= 1:
+        elif line.find("Left()") != -1 or line.find("Влево()")!= -1:
             line = line.replace("Left()", "snake.Left()")
             line = line.replace("Влево()", "snake.Left()")
             lines = [f"{shift}{line}", f"{shift}return"]
