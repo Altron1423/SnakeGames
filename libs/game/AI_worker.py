@@ -1,13 +1,14 @@
 from pathlib import Path
 from typing import Callable
 
-from ..file_works.compilator import Compilator
+from ..file_works.compilator import load_function
 from libs.math import Vector2, Position2, Size2
 from .. import MapBlock, MapPlate, PLATE_SIZE
+from ..Loger import loger
 from ..Settings import SETTINGS
 from ..snake_ai import DatasetRecorder # вторженец для бота
 from ..snake_ai.model_bot import ModelBot
-from ..snake_ai.policies import COMPILED_DIR, MODELS_DIR, PSEUDO_DIR
+from ..snake_ai.policies import compiled_path, model_path
 from .entitys import ClientPlayer
 
 SV = 21
@@ -29,7 +30,14 @@ CONSTANTS = {
     "Fruit4": 24,
     "Fruit5": 25,
 }
-SEE_PIPELINE = [10, 11, 12, 13, 14] + list(range(10)) + [00]
+SEE_PIPELINE = [
+    10,              # стена
+    11, 12, 13, 14,  # своя/чужая голова и сегменты
+    15,              # любая часть змеи (Snake)
+    21, 22,          # особые типы фруктов, если появятся
+    20,              # фрукт (любой ClientFruit)
+    0,               # пустота
+]
 
 CONSTANTS_TRANSLATE ={
 
@@ -99,7 +107,7 @@ class PositionData:
                     case 4:
                         return entity.entity_type == "ClientSnakeSegment" and entity.is_own == False   # Другое тело
                     case 5:
-                        return entity.entity_type == "ClientEnemy" or entity.entity.type == "ClientSnakeSegment"
+                        return entity.entity_type == "ClientEnemy" or entity.entity_type == "ClientSnakeSegment"
                 return True
             return False
         elif other // 10 % 10 == 2:
@@ -297,16 +305,30 @@ class AIWorker:
     def _get_function(self) -> Callable:
         name = SETTINGS["bot"].split(":", 1)[1]
         if name not in self.functions:
-            compilator = Compilator(COMPILED_DIR / f"{name}.py")
-            compilator.set_constants(FULL_CONSTANTS)
-            compilator.compile(PSEUDO_DIR / f"{name}.py")
-            self.functions[name] = compilator.load()
+            path = compiled_path(name)
+            if not path.is_file():
+                loger.error(f"Бот не найден: {path}. Нажми «Скомпилировать» в настройках")
+                self.functions[name] = self._no_action
+            else:
+                try:
+                    self.functions[name] = load_function(path)
+                except Exception as error:
+                    loger.error(f"Не удалось загрузить бота {name}: {error}")
+                    self.functions[name] = self._no_action
         return self.functions[name]
+
+    def reset_functions(self):
+        self.functions.clear()
+
+    @staticmethod
+    def _no_action(snake, map):
+        """Заглушка, если бот не найден или не загрузился: змейка едет прямо."""
+        pass
 
     def _get_model_bot(self) -> ModelBot:
         name = SETTINGS["bot"].split(":", 1)[1]
         if self.model_bot is None or self.model_bot_name != name:
-            self.model_bot = ModelBot(MODELS_DIR / f"{name}.joblib")
+            self.model_bot = ModelBot(model_path(name))
             self.model_bot_name = name
         return self.model_bot
 

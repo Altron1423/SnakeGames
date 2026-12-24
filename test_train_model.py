@@ -1,9 +1,7 @@
-
 RECORDINGS = [
-    "session_20261221_024220.jsonl",
-    "session_20261223_040829.jsonl",
+    "session_20261224_062748.jsonl",
 ]
-MODEL_NAME = "tree_himera"
+MODEL_NAME = "tree_left"
 TRAINER = "tree"
 
 

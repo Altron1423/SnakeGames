@@ -14,6 +14,11 @@ from libs.application import Application
 
 from libs.graphics.interface_elements.buttons_element import Button
 
+from libs.Settings import SETTINGS
+from libs.game.AI_worker import FULL_CONSTANTS
+from libs.snake_ai.policies import compile_all, label, next_policy
+from libs.conecting import ServerConnector, ClientConnector
+
 class App(Application):
     save_manager:SavesManager = SavesManager()
     server_game: GameServer | None = None
@@ -49,6 +54,7 @@ class App(Application):
         settings = {
             "toggle_dataset_log": [self.toggle_dataset_log, None],
             "toggle_bot": [self.toggle_bot, None],
+            "compile_pseudo": [self.compile_pseudo, None],
         }
         test = {
             "action_1": [self.action_1, None]
@@ -221,6 +227,21 @@ class App(Application):
         if bat is not None:
             bat.set_text(f"Бот: {state}")
         loger.status(f"Бот: {state}")
+
+    def compile_pseudo(self, bat: Button = None):
+        results = compile_all(FULL_CONSTANTS)
+        ok = 0
+        for name, error in results:
+            if error is None:
+                ok += 1
+                loger.status(f"Скомпилирован бот: {name}")
+            else:
+                loger.error(f"Ошибка компиляции {name}: {error}")
+        loger.status(f"Компиляция завершена: успешно {ok}, ошибок {len(results) - ok}")
+        if self.client_game is not None:
+            ai_worker = getattr(self.client_game, "ai_worker", None)
+            if ai_worker is not None:
+                ai_worker.reset_functions()
 
     def exit(self, _=None):
         if self.client_game is not None:

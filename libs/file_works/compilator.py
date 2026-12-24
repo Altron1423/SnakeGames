@@ -2,6 +2,17 @@ from pathlib import Path
 from importlib.util import spec_from_file_location, module_from_spec
 from typing import Callable
 
+def load_function(path: Path) -> Callable:
+    """Загружает run(snake, map) из готового .py-файла без компиляции."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Скомпилированный бот не найден: {path}")
+    name = f"compiled_bot_{path.stem}"
+    spec = spec_from_file_location(name, str(path.resolve()))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Не удалось загрузить модуль: {path}")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.run
 
 class Compilator:
     path:           Path | None
@@ -22,15 +33,15 @@ class Compilator:
         self.default_code_block += """
 
 def run(snake, map):""".format(**self.constants)
-        print(target_path)
-        if not target_path.is_file():
-            target_path.parent.mkdir(parents=True, exist_ok=True)
-            with target_path.open("a", encoding="utf-8") as file:
-                file.write(
-                    self.default_code_block
-                    +
-                    "\n    pass"
-                )
+        # print(target_path)
+        # if not target_path.is_file():
+        #     target_path.parent.mkdir(parents=True, exist_ok=True)
+        #     with target_path.open("a", encoding="utf-8") as file:
+        #         file.write(
+        #             self.default_code_block
+        #             +
+        #             "\n    pass"
+        #         )
 
     def set_constants(self, constants: dict):
         self.constants = constants
@@ -44,15 +55,17 @@ def run(snake, map):""".format(**self.constants)
         self.path = path
         self._compile()
 
+    # def load(self):
+    #     name = "compiling_code"
+    #     path = str(self.target_path.resolve())
+    #     spec = spec_from_file_location(name, path)
+    #     mod = module_from_spec(spec)
+    #     spec.loader.exec_module(mod)
+    #     self.function = mod.run
+    #     return self.function
     def load(self):
-        name = "compiling_code"
-        path = str(self.target_path.resolve())
-        spec = spec_from_file_location(name, path)
-        mod = module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        self.function = mod.run
+        self.function = load_function(self.target_path)
         return self.function
-
 
     def _compile(self):
         if self.path is None or self.target_path is None:
@@ -63,6 +76,8 @@ def run(snake, map):""".format(**self.constants)
                 lines = self._cleen_line(raw_line)
                 text += "".join(["\n    " + line for line in lines])
             text += "\n    ..."
+        compile(text, str(self.target_path), "exec")
+        self.target_path.parent.mkdir(parents=True, exist_ok=True)
         with self.target_path.open("w", encoding="utf-8") as file:
             file.write(text)
 

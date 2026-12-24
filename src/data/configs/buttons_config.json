@@ -191,6 +191,17 @@
                     "size": "<Recalc:<Vector2:0,0>/<Vector2:300,90>>",
                     "polygons_name": "interface_png",
                     "png_name": "button_texture_4"
+                },
+                {
+                    "type": "button_png",
+                    "text": "Скомпилировать",
+                    "triggers": {
+                        "m1/u": "run_function:settings/compile_pseudo"
+                    },
+                    "position": "<Recalc:<Vector2:0,0>/<Vector2:40,300>>",
+                    "size": "<Recalc:<Vector2:0,0>/<Vector2:300,60>>",
+                    "polygons_name": "interface_png",
+                    "png_name": "button_texture_4"
                 }
             ]
         },
