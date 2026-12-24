@@ -1,4 +1,7 @@
+import ipaddress
 import json
+from pathlib import Path
+
 from libs import Version, loger
 from libs.dtos import AddressConnectDTO
 from socket import (
@@ -6,25 +9,28 @@ from socket import (
 )
 
 class AddressChecker:
-    """Handles network address checking.
-
-    Attributes:
-        local_ip (str): Local IP address.
-    """
-    def __init__(self, ip: str):
-        """Initializes the AddressChecker.
-
-        Args:
-            ip (str): The local IP address.
-        """
-        self.local_ip = ip
+    """Loads the user's saved server IP addresses."""
+    path = Path.cwd() / "servers.txt"
 
     def start(self) -> list[AddressConnectDTO]:
-        return [
-            AddressConnectDTO(
-                ip=self.local_ip,
-            )
-        ]
+        if not self.path.exists():
+            self.path.touch()
+
+        addresses: list[AddressConnectDTO] = []
+        seen: set[str] = set()
+        with self.path.open("r", encoding="utf-8-sig") as file:
+            for line in file:
+                ip = line.strip()
+                if not ip or ip in seen:
+                    continue
+                try:
+                    ipaddress.IPv4Address(ip)
+                except ipaddress.AddressValueError:
+                    continue
+                seen.add(ip)
+                addresses.append(AddressConnectDTO(ip=ip))
+
+        return addresses
 
 class SocConnector:
     """Base class for socket communication.
@@ -70,7 +76,7 @@ class SocConnector:
         """
         self.game_version = version
         self.LOCALHOST = self.local_ipv4()
-        self.ad_checker = AddressChecker(self.LOCALHOST)
+        self.ad_checker = AddressChecker()
 
     @staticmethod
     def local_ipv4():
