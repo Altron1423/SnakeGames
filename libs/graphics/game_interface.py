@@ -20,7 +20,7 @@ class GameInterface:
         w, h = self.window.surface.get_size()
         return Size2(max(1, w), max(1, h - self.HEADER - self.FOOTER))
 
-    def draw(self, client, field):
+    def draw(self, client, field, winer):
         w, h = self.window.surface.get_size()
         if not w or not h:
             return
@@ -29,6 +29,12 @@ class GameInterface:
         frame = self.frame
         frame.fill(NAVY)
         frame.blit(field, (0, self.HEADER))
+
+        if winer is not None:
+            text(frame, f"Победитель {winer}", w//2,h//2, 59, "#000000", True, "center", w // 2)
+        if winer is not None:
+            text(frame, f"Победитель {winer}", w//2,h//2, 55, WHITE, True, "center", w // 2)
+
         pg.draw.line(frame, EDGE, (0, self.HEADER-1), (w, self.HEADER-1))
         pg.draw.line(frame, EDGE, (0, h-self.FOOTER), (w, h-self.FOOTER))
 
@@ -39,8 +45,8 @@ class GameInterface:
         name_width = min(136, max(44, w//6-55))
         text(frame, player.name, x+36, 31, 21, WHITE, True, width=name_width)
         x += 48 + name_width
-        pg.draw.rect(frame, BADGE, (x, 15, 77, 32), border_radius=6)
-        text(frame, f"УР. {player.lvl}", x+38, 31, 15, BLUE, True, "center", 71)
+        # pg.draw.rect(frame, BADGE, (x, 15, 77, 32), border_radius=6)
+        # text(frame, f"УР. {player.lvl}", x+38, 31, 15, BLUE, True, "center", 71)
         x += 93
 
         # The server owns the ProgressBar. Only read its current values.
@@ -48,12 +54,12 @@ class GameInterface:
         length = max(0, min(192, w-x-16 if w < 600 else w//5))
         if length:
             if length >= 145:
-                text(frame, "Опыт", x, 20, 15, MUTED)
-            text(frame, f"{xp.value} / {xp.limit}", x+length, 20, 15, WHITE, True,
+                text(frame, "Очки", x, 31, 18, MUTED, anchor="midright")
+            text(frame, f"{xp.value}", x+length, 31, 18, WHITE, True,
                  "midright", length-48 if length >= 145 else length)
             fraction = max(0, min(1, xp.value / xp.limit)) if xp.limit > 0 else 0
-            pg.draw.rect(frame, EDGE, (x, 38, length, 8), border_radius=4)
-            pg.draw.rect(frame, BLUE, (x, 38, round(length*fraction), 8), border_radius=4)
+            # pg.draw.rect(frame, EDGE, (x, 38, length, 8), border_radius=4)
+            # pg.draw.rect(frame, BLUE, (x, 38, round(length*fraction), 8), border_radius=4)
 
         entities = client.entities.values()
         players = sum(e.entity_type == "ClientEnemy" for e in entities)

@@ -201,7 +201,7 @@ class Player(Entity):
         super().__lvl_up__()
         print("PLAYER UP!")
 
-    def get_data_for_client(self, game_tick, animation_tick=0) -> GameDataToClientDTO:
+    def get_data_for_client(self, game_tick, winer: str | None, animation_tick=0) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
         if self._is_dead:
             pass
@@ -213,6 +213,7 @@ class Player(Entity):
             player=self.__player_data__,
             position=self.position,
             animation_tick=animation_tick,
+            winer=winer,
         )
 
     def get_light_data(self) -> EntityToClientDTO:
@@ -228,11 +229,13 @@ class Player(Entity):
 
     def disconnect(self):
         """Removes the player from the current map block."""
-        self.map_block.players_in_game.remove(self)
+        if self.map_block is not None:
+            self.map_block.players_in_game.remove(self)
 
     def connect(self):
         """Adds the player to the current map block."""
-        self.map_block.players_in_game.append(self)
+        if self.map_block is not None:
+            self.map_block.players_in_game.append(self)
 
     def get_near_entity(self, max_range: int) -> dict[str, int]:
         """Retrieves nearby entities within a certain range."""

@@ -241,7 +241,7 @@ class Camera:
         Returns:
             Position2: The movement vector.
         """
-        move_on = (self.target_position - self.position) // 10
+        move_on = (self.target_position - self.position) // 25
         return move_on
 
     def update_map(self):

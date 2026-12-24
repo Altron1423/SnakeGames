@@ -56,10 +56,10 @@ class Entity:
         self.id = Entity.id_was_created
         Entity.id_was_created += 1
 
-        self.xp = ProgressBar(unlimit=True)
-        self.xp.set_triggers(TriggersDTO(
-            _limit=self.__lvl_up__
-        ))
+        self.xp = ProgressBar(0, 1, unlimit=True)
+        # self.xp.set_triggers(TriggersDTO(
+        #     _limit=self.__lvl_up__
+        # ))
         self.raising_xp = 1.05
         self.xp_boost = 1
         self.lvl = 1

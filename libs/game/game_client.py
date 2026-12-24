@@ -68,6 +68,7 @@ class GameClient:
         self.game_tick = 0
         self.animation_tick = 0
         self.warmup_pending = False #скип первого кадра, чтобы подгрузку псевдокода/модельки никто не видел
+        self.winer = None
 
         path_proj = Path.cwd()
         for dop_path in ("src/data", "dop_assets"):
@@ -164,12 +165,12 @@ class GameClient:
             if self.follow_player:
                 self.camera_target_position = self.player.position.copy()
             else:
-                new_pos = self.camera_target_position + self.camera_speed * 8
+                new_pos = self.camera_target_position + self.camera_speed * 11
                 if new_pos in self.map_block.size_coordinate:
                     self.camera_target_position = new_pos
             self.camera.set_new_target_position(self.camera_target_position)
             self.camera.update()
-            self.interface.draw(self, self.camera.get_surface())
+            self.interface.draw(self, self.camera.get_surface(), self.winer)
 
     def update_entities(self, entities, animation_tick: int):
         """Synchronizes client entities with server data.
@@ -262,6 +263,8 @@ class GameClient:
                 self.camera.animation_tick = self.animation_tick
                 self.update_entities(act.entities, self.animation_tick)
                 self.update_player(act.player, act.position)
+                if self.winer is None:
+                    self.winer = act.winer
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
                         self.game_tick = act.game_tick

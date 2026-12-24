@@ -206,7 +206,7 @@ class App(Application):
         if self.save_selected is None:
             return
 
-        self.connector = ServerConnector(self.user_data)
+        self.connector = ServerConnector(self.user_data, save_name=self.save_selected)
         if not self.online:
             self.connector.LOCALHOST = "127.0.0.1"
             self.connector.server_port = 0
@@ -229,6 +229,8 @@ class App(Application):
             self.connector.send_to_user,
             self.user_data.name
         )
+        if not self.online:
+            self.server_game.max_player = 1
         self.connector.open_connection(
             self.server_game.player_connect,
             self.server_game.player_disconnect
@@ -259,6 +261,7 @@ class App(Application):
                     self.connector.send_game_data,
                     self.window_manager.get_window("main_game_screen")
                 )
+                self.client_game.interface.map_title = self.save_selected
                 self.client_game.start()
                 self.run_game = True
                 self.open_game_screen()

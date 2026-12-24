@@ -74,4 +74,5 @@ class GameDataToClientDTO:
     entities: list[EntityToClientDTO]
     player: ClientPlayerDTO
     position: Position2
+    winer: str | None
     animation_tick: int = 0

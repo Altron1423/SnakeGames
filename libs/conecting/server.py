@@ -38,6 +38,7 @@ class ServerConnector(SocConnector):
     """
     access_external_connections: bool = False
     local_user: User
+    save_name: str
     users: list[User]
 
     external_connections: list[socket]
@@ -49,7 +50,7 @@ class ServerConnector(SocConnector):
     local_send_to_server_message: bytes
     local_send_to_client_message: bytes
 
-    def __init__(self, dto: ConnectClientDTO):
+    def __init__(self, dto: ConnectClientDTO, save_name: str | None = None):
         """Initializes the ServerConnector.
 
         Args:
@@ -58,6 +59,10 @@ class ServerConnector(SocConnector):
         super().__init__(dto.version)
         self.external_connections = []
         self.local_user = User(dto.name, dto.password)
+        if save_name is None:
+            self.save_name = self.local_user.name
+        else:
+            self.save_name = save_name
         self.current_users = [("localhost", self.local_user)]
         self.users = []
         self.local_send_to_server_message = b""
@@ -110,7 +115,7 @@ class ServerConnector(SocConnector):
                 elif data == self.testing_server_message:
                     dto = ConnectServerDTO(
                         version=self.game_version,
-                        name=self.local_user.name
+                        name=self.save_name
                     )
                     self.__send_to__(
                         connect,

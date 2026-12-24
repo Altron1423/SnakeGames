@@ -46,6 +46,8 @@ class GameServer:
         self.game_tick = 0
         self.animation_tick = 0
         self.pause = True
+        self.game_was_run = False
+        self.winer = None
         loger.status("GameServer loaded complete")
 
     def set_game_data(
@@ -72,6 +74,7 @@ class GameServer:
             SaveCreateTest.create(self.save)
         self.get_user_action = get_user_action
         self.send_to_user = send_to_user
+        self.max_player = len(self.save.spawn_positions)
         try:
             player =  self.summon_new_player(player_name)
         except RuntimeError as err:
@@ -150,13 +153,20 @@ class GameServer:
         """The main server loop iteration."""
         if not self.pause:
             self.animation_tick += 1
+        lps = list(self.map_block.players.keys())
+        if self.max_player > 1 and len(lps) <= 1:
+            self.pause = True
+            self.animation_tick = 0
+            if self.game_was_run and len(lps) == 1:
+                self.winer = lps[0]
+        elif self.ticker % 18 and not self.pause:
+                self.game_tick += 1
+                self.game_was_run = True
 
-        if self.ticker % 18 and not self.pause:
-            self.game_tick += 1
+                if self.game_tick % 30 == 0 and not self.pause:
+                    was_create = self.map_block.spawn_fruit()
+                    loger.log(f"create fruit {was_create=}")
 
-            if self.game_tick % 30 == 0 and not self.pause:
-                was_create = self.map_block.spawn_fruit()
-                loger.log(f"create fruit {was_create=}")
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
             # loger.log(f"Server {user_name=} act.move={act.move}")
@@ -166,12 +176,15 @@ class GameServer:
 
             if not self.pause:
                 player.update(self.game_tick)
+            if self.pause and self.game_was_run:
+                print("Winner", self.winer)
             if act.action == "re_pause":
                 self.pause = not self.pause
+                self.game_was_run = False
             elif act.action == "1":
                 self.summon_enemyTESTING(player)
             self.send_to_user(
-                player.get_data_for_client(self.game_tick, self.animation_tick),
+                player.get_data_for_client(self.game_tick, self.winer, self.animation_tick),
                 user_name
             )
 
