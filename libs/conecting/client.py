@@ -158,6 +158,11 @@ class ClientConnector(SocConnector):
             list[ConnectServerDTO]: A list of discovered servers.
         """
         address_list = self.ad_checker.start()
+        address_list.append(
+            AddressConnectDTO(
+                ip=self.LOCALHOST,
+            )
+        )
         print(address_list)
         servers_list: list[ConnectServerDTO] = []
         for address in address_list:
@@ -181,7 +186,7 @@ class ClientConnector(SocConnector):
         """
         answer = None
         try:
-            # self.main_socket.settimeout(0.4)
+            self.main_socket.settimeout(1.5)
             self.connect(address)
             self.__send__(self.testing_server_message)
 

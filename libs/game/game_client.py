@@ -255,7 +255,7 @@ class GameClient:
                         tf = True
         self.draw()
         if tf:
-            self.map_block.form[0][0].print_map_in_cli()
+            # self.map_block.form[0][0].print_map_in_cli()
             self.ai_worker.run()
             self.action = "select"
 
