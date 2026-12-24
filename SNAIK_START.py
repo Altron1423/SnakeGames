@@ -3,6 +3,7 @@ import pygame as pg
 from libs import GameServer, GameClient, loger
 from libs.dtos import ConnectClientDTO, ConnectServerDTO
 from libs.Core import CORE
+from libs.Settings import SETTINGS
 from libs.snake_ai.policies import label, next_policy
 from libs.conecting import ServerConnector, ClientConnector
 
@@ -202,15 +203,15 @@ class App(Application):
             self.client_game.pause()
 
     def toggle_dataset_log(self, bat: Button = None):
-        CORE.dataset_logging = not CORE.dataset_logging
-        state = "вкл" if CORE.dataset_logging else "выкл"
+        SETTINGS["dataset_logging"] = not SETTINGS["dataset_logging"]
+        state = "вкл" if SETTINGS["dataset_logging"] else "выкл"
         if bat is not None:
             bat.set_text(f"Логирование: {state}")
         loger.status(f"Логирование датасета: {state}")
 
     def toggle_bot(self, bat: Button = None):
-        CORE.bot = next_policy(CORE.bot)
-        state = label(CORE.bot)
+        SETTINGS["bot"] = next_policy(SETTINGS["bot"])
+        state = label(SETTINGS["bot"])
         if bat is not None:
             bat.set_text(f"Бот: {state}")
         loger.status(f"Бот: {state}")
