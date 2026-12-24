@@ -19,25 +19,41 @@ CONSTANTS = {
     "Snake": 13,
     "Segment": 14,
 
-
-    # пока что только 2 фрукта...
-#    "Fruit": 20,
+    "Fruit": 20,
     "Fruit1": 21,
     "Fruit2": 22,
-#    "Fruit3": 23,
-#    "Fruit4": 24,
-#    "Fruit5": 25,
+    "Fruit3": 23,
+    "Fruit4": 24,
+    "Fruit5": 25,
 }
 SEE_PIPELINE = [10, 11, 12, 13, 14] + list(range(10)) + [00]
 
-# CONSTANTS = {
-#     "Grass": 1,
-#     "Wall": 2,
-#     "Fruit": 3,
-#     "Snake": 4,
-#     "Self": 5,
-# }
-# SEE_PIPELINE = [2, 4, 3, 1]
+CONSTANTS_TRANSLATE ={
+
+    "Трава": 00,
+    "Стена": 10,
+
+    "Голова": 11,
+    "Тело": 12,
+    "Змея": 13,
+    "Телозмеи": 14,
+
+    "Фрукт": 20,
+    "Фрукт1": 21,
+    "Фрукт2": 22,
+    "Фрукт3": 23,
+    "Фрукт4": 24,
+    "Фрукт5": 25,
+}
+
+FULL_CONSTANTS = {}
+for key, value in CONSTANTS.items():
+    FULL_CONSTANTS[key] = value
+
+
+for key, value in CONSTANTS_TRANSLATE():
+    FULL_CONSTANTS[key] = value
+
 
 CONSTANTS_VALUES = list(CONSTANTS.values())
 
@@ -277,7 +293,7 @@ class AIWorker:
         name = CORE.bot.split(":", 1)[1]
         if name not in self.functions:
             compilator = Compilator(COMPILED_DIR / f"{name}.py")
-            compilator.set_constants(CONSTANTS)
+            compilator.set_constants(FULL_CONSTANTS)
             compilator.compile(PSEUDO_DIR / f"{name}.py")
             self.functions[name] = compilator.load()
         return self.functions[name]
