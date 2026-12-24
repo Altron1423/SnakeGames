@@ -3,7 +3,8 @@ from typing import Callable
 
 from ..file_works.compilator import Compilator
 from libs.math import Vector2, Position2, Size2
-from .. import MapBlock, MapPlate, PLATE_SIZE, CORE
+from .. import MapBlock, MapPlate, PLATE_SIZE
+from ..Settings import SETTINGS
 from ..snake_ai import DatasetRecorder # вторженец для бота
 from ..snake_ai.model_bot import ModelBot
 from ..snake_ai.policies import COMPILED_DIR, MODELS_DIR, PSEUDO_DIR
@@ -259,7 +260,7 @@ class AIWorker:
         """Заранее компилирует бота и грузит модель, пока игра на паузе. Без него был пролаг на 2с при 1ом снятии с паузы"""
         self.map.clear()
         self.map.get_matrix_map()
-        if CORE.bot.startswith("model:"):
+        if SETTINGS["bot"].startswith("model:"):
             self._get_model_bot()
             return
         self._get_function()(self.snake, self.map)
@@ -269,14 +270,14 @@ class AIWorker:
         self.map.clear()
         matr = self.map.get_matrix_map()
 
-        if CORE.bot.startswith("model:"): # смотрим режим, идём по пути МЛ бота или псевдокод бота
+        if SETTINGS["bot"].startswith("model:"): # смотрим режим, идём по пути МЛ бота или псевдокод бота
             self.snake.action = self._get_model_bot().predict(matr)
         else:
             self._get_function()(self.snake, self.map)
 
         action = self.snake.action
 
-        if CORE.dataset_logging:
+        if SETTINGS["dataset_logging"]:
             if self.dataset_recorder is None:
                 self.dataset_recorder = DatasetRecorder(Path.cwd() / "recordings")
             self.dataset_recorder.record(matr, action)
@@ -290,7 +291,7 @@ class AIWorker:
             self.dataset_recorder = None
 
     def _get_function(self) -> Callable:
-        name = CORE.bot.split(":", 1)[1]
+        name = SETTINGS["bot"].split(":", 1)[1]
         if name not in self.functions:
             compilator = Compilator(COMPILED_DIR / f"{name}.py")
             compilator.set_constants(FULL_CONSTANTS)
@@ -299,7 +300,7 @@ class AIWorker:
         return self.functions[name]
 
     def _get_model_bot(self) -> ModelBot:
-        name = CORE.bot.split(":", 1)[1]
+        name = SETTINGS["bot"].split(":", 1)[1]
         if self.model_bot is None or self.model_bot_name != name:
             self.model_bot = ModelBot(MODELS_DIR / f"{name}.joblib")
             self.model_bot_name = name

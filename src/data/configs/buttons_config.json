@@ -174,7 +174,7 @@
                     "type": "button_png",
                     "text": "Логирование: выкл",
                     "triggers": {
-                        "m1/u": "run_function:game/toggle_dataset_log"
+                        "m1/u": "run_function:settings/toggle_dataset_log"
                     },
                     "position": "<Recalc:<Vector2:0,0>/<Vector2:40,120>>",
                     "size": "<Recalc:<Vector2:0,0>/<Vector2:300,60>>",
@@ -185,7 +185,7 @@
                     "type": "button_png",
                     "text": "Бот: right (псевдокод)",
                     "triggers": {
-                        "m1/u": "run_function:game/toggle_bot"
+                        "m1/u": "run_function:settings/toggle_bot"
                     },
                     "position": "<Recalc:<Vector2:0,0>/<Vector2:40,200>>",
                     "size": "<Recalc:<Vector2:0,0>/<Vector2:300,90>>",

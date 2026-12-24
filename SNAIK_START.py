@@ -3,6 +3,7 @@ import pygame as pg
 from libs import GameServer, GameClient, loger
 from libs.dtos import ConnectClientDTO, ConnectServerDTO
 from libs.Core import CORE
+from libs.Settings import SETTINGS
 from libs.snake_ai.policies import label, next_policy
 from libs.conecting import ServerConnector, ClientConnector
 
@@ -26,6 +27,12 @@ class App(Application):
     def __init__(self):
         super().__init__()
 
+        settings_window = self.window_manager.get_window("settings")
+        settings_buttons = settings_window.button_manager
+        logging_state = "вкл" if SETTINGS["dataset_logging"] else "выкл"
+        settings_buttons.get_button(1).set_text(f"Логирование: {logging_state}")
+        settings_buttons.get_button(2).set_text(f"Бот: {label(SETTINGS['bot'])}")
+
         config = {
             "open_single_game": [self.open_single_game, None],
             "open_multiplayer_game": [self.open_multiplayer_game, None],
@@ -38,6 +45,8 @@ class App(Application):
             "leave_game": [self.leave_game, None],
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
+        }
+        settings = {
             "toggle_dataset_log": [self.toggle_dataset_log, None],
             "toggle_bot": [self.toggle_bot, None],
         }
@@ -47,6 +56,7 @@ class App(Application):
         self.add_functions({
             "window": config,
             "game": game,
+            "settings": settings,
             "test": test
         })
 
@@ -199,15 +209,15 @@ class App(Application):
             self.client_game.pause()
 
     def toggle_dataset_log(self, bat: Button = None):
-        CORE.dataset_logging = not CORE.dataset_logging
-        state = "вкл" if CORE.dataset_logging else "выкл"
+        SETTINGS["dataset_logging"] = not SETTINGS["dataset_logging"]
+        state = "вкл" if SETTINGS["dataset_logging"] else "выкл"
         if bat is not None:
             bat.set_text(f"Логирование: {state}")
         loger.status(f"Логирование датасета: {state}")
 
     def toggle_bot(self, bat: Button = None):
-        CORE.bot = next_policy(CORE.bot)
-        state = label(CORE.bot)
+        SETTINGS["bot"] = next_policy(SETTINGS["bot"])
+        state = label(SETTINGS["bot"])
         if bat is not None:
             bat.set_text(f"Бот: {state}")
         loger.status(f"Бот: {state}")
