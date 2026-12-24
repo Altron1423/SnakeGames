@@ -159,7 +159,10 @@ class App(Application):
             listing.button_manager.selected_button = self.selected_index - self.scroll_offset
 
     def update_action(self):
-        action = self.window_manager.mainWindow.button_manager.get_button(2)
+        n = 2
+        if self.online:
+            n = 3
+        action = self.window_manager.mainWindow.button_manager.get_button(n)
         action.set_work(self.save_selected is not None)
         if self.online:
             action.set_text("Создать сервер" if self.save_selected and not self.selected_server

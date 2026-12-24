@@ -170,7 +170,8 @@ class GameServer:
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
             # loger.log(f"Server {user_name=} act.move={act.move}")
-
+            if user_name in lps:
+                lps.remove(user_name)
             player.set_changes_from_client(act, self.game_tick)
 
 

@@ -27,13 +27,13 @@ Fruit5 = 25
 Фрукт5 = 25
 
 def run(snake, map):
-    for dist in range(8):
+    for dist in range(1, 8+1):
         if map.PosInfo(-dist, 0) == Стена or map.PosInfo(-dist, 0) == Змея:
             break
         if map.PosInfo(-dist, 0) == Фрукт:
             snake.Left()
             return
-    for dist in range(8):
+    for dist in range(1, 8+1):
         if map.PosInfo(dist, 0) == Стена or map.PosInfo(dist, 0) == Змея:
             break
         if map.PosInfo(dist, 0) == Фрукт:
