@@ -1,14 +1,12 @@
 import os
 from pathlib import Path
+import shutil
 
 import pygame as pg
 
 from libs import GameServer, GameClient, loger
 from libs.dtos import ConnectClientDTO, ConnectServerDTO
 from libs.Core import CORE
-from libs.Settings import SETTINGS
-from libs.snake_ai.policies import label, next_policy
-from libs.conecting import ServerConnector, ClientConnector
 
 pg.init()
 
@@ -61,6 +59,8 @@ class App(Application):
         settings = {
             "toggle_dataset_log": [self.toggle_dataset_log, None],
             "toggle_bot": [self.toggle_bot, None],
+            "import_code": [self.import_code, None],
+            "import_psevdo_code": [self.import_psevdo_code, None],
             "compile_pseudo": [self.compile_pseudo, None],
         }
         test = {
@@ -186,6 +186,36 @@ class App(Application):
         finally:
             dialog.destroy()
 
+    def import_code(self, *bat):
+        self.import_code_file(False)
+
+    def import_psevdo_code(self, *bat):
+        self.import_code_file()
+
+    def import_code_file(self, need_compile: bool = True):
+        from tkinter import Tk, filedialog, messagebox
+        dialog = Tk()
+        dialog.withdraw()
+        try:
+            desktop = Path.home() / "Desktop"
+            path = filedialog.askopenfilename(
+                parent=dialog, title="Добавить код",
+                initialdir=desktop, filetypes=[("Фйал с кодом", "*.py")]
+            )
+            if path:
+                target = self.path / "psevdo_bots"
+                if need_compile:
+                    target /= "psevdo_code"
+                else:
+                    target /= "compiled"
+                shutil.copy2(Path(path), target)
+                if need_compile:
+                    self.compile_pseudo()
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Не удалось добавить код", str(error), parent=dialog)
+        finally:
+            dialog.destroy()
+
     def open_servers_file(self, bat: Button=None):
         """Opens the saved server IP list in the default text editor."""
         path = Path.cwd() / "servers.txt"
@@ -274,6 +304,7 @@ class App(Application):
             loger.log("Nead download")
             loger.log(result)
             self.start_download(result["counts"], result["token"])
+        self.compile_pseudo()
 
     def open_game_screen(self):
         self.window_manager.set_main_window("main_game_screen")
@@ -332,7 +363,7 @@ class App(Application):
             bat.set_text(f"Бот: {state}")
         loger.status(f"Бот: {state}")
 
-    def compile_pseudo(self, bat: Button = None):
+    def compile_pseudo(self, *bat):
         results = compile_all(FULL_CONSTANTS)
         ok = 0
         for name, error in results:

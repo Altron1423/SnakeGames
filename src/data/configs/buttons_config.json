@@ -232,11 +232,22 @@
         },
         {
           "type": "button",
-          "text": "Скомпилировать",
+          "text": "Импортировать код",
           "triggers": {
-            "m1/u": "run_function:settings/compile_pseudo"
+            "m1/u": "run_function:settings/import_code"
           },
           "position": "<Recalc:<Vector2:0.5,0.5>/<Vector2:-200,5>>",
+          "size": "<Recalc:<Vector2:0,0>/<Vector2:400,58>>",
+          "polygons_name": "interface",
+          "png_name": null
+        },
+        {
+          "type": "button",
+          "text": "Импортировать псевдо-код",
+          "triggers": {
+            "m1/u": "run_function:settings/import_psevdo_code"
+          },
+          "position": "<Recalc:<Vector2:0.5,0.5>/<Vector2:-200,75>>",
           "size": "<Recalc:<Vector2:0,0>/<Vector2:400,58>>",
           "polygons_name": "interface",
           "png_name": null

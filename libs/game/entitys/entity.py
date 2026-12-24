@@ -299,5 +299,5 @@ class Entity:
         return self._position.copy()
 
 
-    def get_mainclass(self):
+    def get_main_class(self):
         return self

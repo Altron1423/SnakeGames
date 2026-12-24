@@ -37,6 +37,8 @@ class GameServer:
     game_tick: int
     animation_tick: int
     pause: bool
+    winer: str | None
+    last_live: list
 
     def __init__(self):
         """Initializes the game server."""
@@ -48,6 +50,7 @@ class GameServer:
         self.pause = True
         self.game_was_run = False
         self.winer = None
+        self.last_live = []
         loger.status("GameServer loaded complete")
 
     def set_game_data(
@@ -157,8 +160,12 @@ class GameServer:
         if self.max_player > 1 and len(lps) <= 1:
             self.pause = True
             self.animation_tick = 0
-            if self.game_was_run and len(lps) == 1:
-                self.winer = lps[0]
+            if self.game_was_run:
+                if len(lps) == 1:
+                    self.winer = lps[0]
+                elif len(lps) == 0:
+                    self.winer = str(self.last_live)
+            self.last_live = lps.copy()
         elif self.ticker % 18 and not self.pause:
                 self.game_tick += 1
                 self.game_was_run = True
@@ -169,9 +176,11 @@ class GameServer:
 
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
-            # loger.log(f"Server {user_name=} act.move={act.move}")
+            # loger.log(f"Server {user_name=} {lps=}")
             if user_name in lps:
+                # print(f"\tRemove {user_name=}")
                 lps.remove(user_name)
+                # print(f"\tAfter remove {lps=}")
             player.set_changes_from_client(act, self.game_tick)
 
 
@@ -186,6 +195,15 @@ class GameServer:
                 player.get_data_for_client(self.game_tick, self.winer, self.animation_tick),
                 user_name
             )
+        if not self.pause:
+            # print(lps)
+            for user_name in lps:
+                # print(f"\n\nDop update user {user_name=}")
+                # input()
+                self.players_in_game[user_name].update(self.game_tick)
+
+        for user_name, player in self.map_block.players.items():
+            player.was_update = False
 
         self.save.update()
 

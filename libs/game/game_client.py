@@ -222,10 +222,13 @@ class GameClient:
         self.player.get_data_from_server(player_data, position)
 
         if player_data.id >= 0:
-            self.entities[player_data.id].is_own = True
-            for segment in player_data.self_segments:
-                self.entities[segment].is_own = True
-        
+            try:
+                self.entities[player_data.id].is_own = True
+                for segment in player_data.self_segments:
+                    self.entities[segment].is_own = True
+            except KeyError:
+                pass
+
         if was_create:
             self.camera_target_position = self.player.position.copy()
             self.camera.set_position(self.camera_target_position)
@@ -241,7 +244,7 @@ class GameClient:
             self.warmup_pending = False
             self.ai_worker.warmup()
         tf = False
-        if self.ticker % 2:
+        if self.ticker:
             if type(self.player) is not str:
                 dto = self.player.data_to_server()
                 dto.action = self.action

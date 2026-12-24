@@ -15,6 +15,7 @@ class Player(Entity):
 
     entity_type: str = "Player"
     was_selected: bool = False
+    was_update: bool = False
     free_moving: bool = False
     last_game_tick: int = 0
     last_input_game_tick: int = -1
@@ -36,6 +37,7 @@ class Player(Entity):
         self.last_game_tick = 0
         self.last_input_game_tick = -1
         self.was_selected = False
+        self.was_update = False
         self.color = ""
 
     def _create_segment(
@@ -132,6 +134,8 @@ class Player(Entity):
             return
         if self._is_dead:
             return
+        if self.was_update:
+            return
 
         self.last_game_tick = game_tick
 
@@ -146,12 +150,18 @@ class Player(Entity):
             else self.orientation.copy()
         )
 
-        move_result, collected_fruit = self.__move_plate__()
+        move_result, interacted_entity = self.__move_plate__()
         if move_result < 0:
-            print("KABOOM!!", self.name, collected_fruit)
+            print("KABOOM!!", self.name, interacted_entity)
             self.dead()
-            if collected_fruit != None:
-                collected_fruit.get_mainclass().add_xp(666)
+            if interacted_entity is not None:
+                main = interacted_entity.get_main_class()
+                if main == interacted_entity:
+                    if main.was_update or main.orientation == self.orientation * -1:
+                        main.dead()
+                        return
+
+                main.add_xp(666)
             return
 
         for index in range (len(self.body)-1, -1, -1):
@@ -169,11 +179,11 @@ class Player(Entity):
                 segment.orientation = self.orientation.copy()
 
 
-        if move_result == 1 and collected_fruit is not None:
-            print("EAT!!", self.name, collected_fruit)
-            self.add_xp(collected_fruit.scored)
+        if move_result == 1 and interacted_entity is not None:
+            print("EAT!!", self.name, interacted_entity)
+            self.add_xp(interacted_entity.scored)
 
-            collected_fruit.dead()
+            interacted_entity.dead()
 
             # The new tail occupies the cell the old tail just left.
             new_tail_position = (
@@ -196,6 +206,8 @@ class Player(Entity):
             
             print([e.color for e in self.body])
             print("Grow finish")
+
+        self.was_update = True
 
     def __lvl_up__(self) -> None:
         super().__lvl_up__()

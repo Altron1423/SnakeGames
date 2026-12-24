@@ -132,6 +132,9 @@ class Camera:
         ]
     ]
 
+    snapshot_cache: list
+    cache_background: pg.Surface | None
+
 
     def __init__(self, window: GameInterface, func: Callable[[Position2], tuple[Position2 | Vector2, MapPlate, int]]):
         """Initializes the Camera.
@@ -148,6 +151,8 @@ class Camera:
         self.target_position = self.position = Position2()
         self.set_surface_size()
         self.save_zone = Size2(200, 200)
+        self.snapshot_cache = []
+        self.cache_background = None
 
     @property
     def zoom_percent(self):
@@ -281,7 +286,12 @@ class Camera:
         if self.was_new:
             self.__update_entities__()
         self.update_map()
-        self.draw()
+        if self.cache_background is None or self.snapshot_cache != [self.position, self.count_plate_width]:
+            self.draw()
+            self.cache_background = self.surface.copy()
+            self.snapshot_cache = [self.position, self.count_plate_width]
+        else:
+            self.surface = self.cache_background.copy()
         self.draw_entities(self.animation_tick)
 
     def add_tile(self, position: Position2, map_plate: tuple):

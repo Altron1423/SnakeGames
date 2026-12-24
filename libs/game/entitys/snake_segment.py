@@ -54,5 +54,5 @@ class SnakeSegment(Entity):
         segment.speed = self.speed
         return segment
 
-    def get_mainclass(self):
+    def get_main_class(self):
         return self.parent
