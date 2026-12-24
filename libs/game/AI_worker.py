@@ -19,6 +19,8 @@ CONSTANTS = {
     "SelfSegment": 12,
     "Other": 13,
     "OtherSegment": 14,
+    "Snake": 15,
+
 
     "Fruit": 20,
     "Fruit1": 21,
@@ -79,7 +81,7 @@ class PositionData:
         if other not in CONSTANTS_VALUES:
             return False
 
-        if other == CONSTANTS["Grass"]:
+        if other == CONSTANTS["Void"]:
             return self.plate.name == "test_plate1" or self.plate.name == "test_spawn"
         elif other == CONSTANTS["Wall"]:
             return self.plate.name == "test_plate2"
@@ -96,6 +98,8 @@ class PositionData:
                         return entity.entity_type == "ClientEnemy" and entity.is_own == False          # Другое тело
                     case 4:
                         return entity.entity_type == "ClientSnakeSegment" and entity.is_own == False   # Другое тело
+                    case 5:
+                        return entity.entity_type == "ClientEnemy" or entity.entity.type == "ClientSnakeSegment"
                 return True
             return False
         elif other // 10 % 10 == 2:
