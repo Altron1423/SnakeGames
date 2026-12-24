@@ -205,10 +205,11 @@ class Player(Entity):
         """Builds the full state sent to this player's client."""
         if self._is_dead:
             pass
+        entities = self.last_map_block.get_entity_dto if self._is_dead else self.map_block.get_entity_dto
         return GameDataToClientDTO(
             game_tick=game_tick,
             map_block=self.last_map_block.name if self._is_dead else self.map_block.name,
-            entities=self.last_map_block.get_entity_dto() if self._is_dead else self.map_block.get_entity_dto(),
+            entities=entities,
             player=self.__player_data__,
             position=self.position,
             animation_tick=animation_tick,

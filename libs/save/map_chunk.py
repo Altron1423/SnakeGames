@@ -185,3 +185,37 @@ class MapChunk:
             map_plate = map[z][x]
             map_plate = map_plate.__copy__()
             self.map[z][x] = map_plate
+
+    def print_map_in_cli(self, line_count:int =2):
+        """
+        Только попробуй ещё раз удалить её тварь. ЭТО ОТЛАДОЧНАЯ
+        :param line_count:
+        :return:
+        """
+        ls = 0
+        line_count = line_count + 2
+        mp = [[] for _ in range(self.size.z * line_count)]
+        for pos in self.size:
+            p = self.get_plate(pos)
+            lst = list(map(lambda x: str(x).split(".")[4][:-1], p.entities))
+            for c, l in enumerate([str(p)] + lst + [""] * (line_count - len(lst) - 2)):
+                if len(l) > 0 and l[0] == "<":
+                    if p.name == "test_plate1":
+                        s = f"|{l:<42}|"
+                    elif p.name == "test_plate2":
+                        s = f"|{l:>42}|"
+                    else:
+                        s = f"|{l:^42}|"
+                else:
+                    s = f"|{l:^42}|"
+                mp[pos.z * line_count + c].append(s)
+                if c == 0:
+                    ls += len(s)
+            if pos.x == 0:
+                mp[(pos.z + 1) * line_count - 1] = ["=" * ls]
+                ls = 0
+        for line in mp:
+            for column in line:
+                print(column, end="")
+            print()
+        print("\n\n")

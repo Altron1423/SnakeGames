@@ -38,6 +38,8 @@ class App(Application):
             "leave_game": [self.leave_game, None],
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
+        }
+        settings = {
             "toggle_dataset_log": [self.toggle_dataset_log, None],
             "toggle_bot": [self.toggle_bot, None],
         }
@@ -47,6 +49,7 @@ class App(Application):
         self.add_functions({
             "window": config,
             "game": game,
+            "settings": settings,
             "test": test
         })
 
