@@ -100,7 +100,7 @@ class Camera:
     center_pos: Position2
 
     # Visible columns, from the widest view to the closest.
-    ZOOM_LEVELS = (24, 20, 16, 14, 12, 10, 8)
+    ZOOM_LEVELS = (60, 50, 40, 30, 24, 20, 16, 14, 12, 10, 8)
     DEFAULT_COLUMNS = 12
     count_plate_width: int = DEFAULT_COLUMNS
     count_plate_height: int
