@@ -2,3 +2,4 @@ export/
 *.xlsx
 !template.xlsx
 !example.xlsx
+!Arena 1v4.xlsx
