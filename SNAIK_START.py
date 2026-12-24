@@ -27,6 +27,12 @@ class App(Application):
     def __init__(self):
         super().__init__()
 
+        settings_window = self.window_manager.get_window("settings")
+        settings_buttons = settings_window.button_manager
+        logging_state = "вкл" if SETTINGS["dataset_logging"] else "выкл"
+        settings_buttons.get_button(1).set_text(f"Логирование: {logging_state}")
+        settings_buttons.get_button(2).set_text(f"Бот: {label(SETTINGS['bot'])}")
+
         config = {
             "open_single_game": [self.open_single_game, None],
             "open_multiplayer_game": [self.open_multiplayer_game, None],

@@ -2,6 +2,7 @@ from typing import Callable
 import pygame as pg
 from pathlib import Path
 from libs.Core import CORE
+from libs.Settings import SETTINGS
 from libs.Loger import loger
 import src.modules.screen as screen
 from libs.math import Size2
@@ -84,6 +85,12 @@ class Application:
 
     def exit(self, _=None):
         """Exits the application cleanly."""
+        try:
+            SETTINGS.save_settings()
+            loger.status("Settings saved")
+        except (OSError, ValueError) as e:
+            loger.error(e)
+
         self.WORK = False
         loger.log("App exit")
 
