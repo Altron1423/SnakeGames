@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+
 import pygame as pg
 
 from libs import GameServer, GameClient, loger
@@ -36,6 +39,7 @@ class App(Application):
         config = {
             "open_single_game": [self.open_single_game, None],
             "open_multiplayer_game": [self.open_multiplayer_game, None],
+            "open_servers_file": [self.open_servers_file, None],
             "open_game_menu": [self.open_game_menu, None],
             "save_select": [self.select_save, None],
         }
@@ -96,6 +100,15 @@ class App(Application):
         self.window_manager.set_main_window("online_servers")
         self.window_manager.open_window("game_select")
 
+
+    def open_servers_file(self, bat: Button=None):
+        """Opens the saved server IP list in the default text editor."""
+        path = Path.cwd() / "servers.txt"
+        try:
+            path.touch(exist_ok=True)
+            os.startfile(str(path))
+        except OSError as e:
+            loger.error(e)
 
     def open_game_menu(self, bat: Button=None):
         self.window_manager.set_main_window("main_menu")

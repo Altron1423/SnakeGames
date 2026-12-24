@@ -160,13 +160,14 @@ class ClientConnector(SocConnector):
         address_list = self.ad_checker.start()
         print(address_list)
         servers_list: list[ConnectServerDTO] = []
-        if len(address_list) > 0:
+        for address in address_list:
             self.start_client()
-            for address in address_list:
+            try:
                 if connect_data := self.__testing_is_server__(address):
                     servers_list.append(connect_data)
-                time.sleep(0.5)
-            self.close()
+            finally:
+                super().close()
+            time.sleep(0.5)
         return servers_list
 
     def __testing_is_server__(self, address: AddressConnectDTO) -> ConnectServerDTO | None:
