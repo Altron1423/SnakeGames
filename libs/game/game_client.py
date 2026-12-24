@@ -241,7 +241,7 @@ class GameClient:
             self.warmup_pending = False
             self.ai_worker.warmup()
         tf = False
-        if self.ticker:
+        if self.ticker%2:
             if type(self.player) is not str:
                 dto = self.player.data_to_server()
                 dto.action = self.action

@@ -176,8 +176,8 @@ class GameServer:
 
             if not self.pause:
                 player.update(self.game_tick)
-            if self.pause and self.game_was_run:
-                print("Winner", self.winer)
+            #if self.pause and self.game_was_run:
+                #print("Winner", self.winer)
             if act.action == "re_pause":
                 self.pause = not self.pause
                 self.game_was_run = False
