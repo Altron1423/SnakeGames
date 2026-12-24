@@ -181,8 +181,6 @@ class GameServer:
             if act.action == "re_pause":
                 self.pause = not self.pause
                 self.game_was_run = False
-            elif act.action == "1":
-                self.summon_enemyTESTING(player)
             self.send_to_user(
                 player.get_data_for_client(self.game_tick, self.winer, self.animation_tick),
                 user_name

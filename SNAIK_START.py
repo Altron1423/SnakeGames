@@ -303,8 +303,9 @@ class App(Application):
             self.client_game.moving_to(direction)
 
     def action_1(self, bat: Button=None):
-        if self.client_game is not None:
-            self.client_game.action_1()
+        pass
+        # if self.client_game is not None:
+        #     self.client_game.action_1()
 
     def toggle_camera(self, bat: Button=None):
         if self.client_game is not None:
