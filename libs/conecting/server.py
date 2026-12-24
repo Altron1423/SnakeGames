@@ -69,12 +69,12 @@ class ServerConnector(SocConnector):
         Raises:
             Exception: If the server fails to start.
         """
-        loger.status(f"Server starting on {self.LOCALHOST}")
+        loger.status("Server starting on all IPv4 interfaces")
         # loger.status(f"Server starting")
         try:
             self.main_socket = socket(AF_INET, SOCK_STREAM)
             self.main_socket.setsockopt(IPPROTO_TCP, TCP_NODELAY, 1)
-            self.main_socket.bind((self.LOCALHOST, self.server_port))
+            self.main_socket.bind(("0.0.0.0", self.server_port))
             self.main_socket.setblocking(False)
             self.main_socket.listen(5)
             loger.status(f"Server success start")

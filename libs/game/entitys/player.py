@@ -148,7 +148,7 @@ class Player(Entity):
 
         move_result, collected_fruit = self.__move_plate__()
         if move_result < 0:
-           # print("KABOOM!!", self.name, collected_fruit)
+            print("KABOOM!!", self.name, collected_fruit)
             self.dead()
             if collected_fruit != None:
                 collected_fruit.get_mainclass().add_xp(666)
@@ -246,11 +246,12 @@ class Player(Entity):
     @property
     def __player_data__(self) -> ClientPlayerDTO:
         """Prepares the local player's state and segment entities for the client."""
+        segments = [] if self._is_dead else self.self_segments
         return ClientPlayerDTO(
             name=self.name,
-            id=self.id,
+            id=self.id * (-1 if self._is_dead else 1),
             xp=self.xp,
-            self_segments=self.self_segments,
+            self_segments=segments,
             lvl=self.lvl,
         )
 
