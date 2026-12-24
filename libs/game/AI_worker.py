@@ -48,6 +48,7 @@ CONSTANTS_TRANSLATE ={
     "СвоёТело": 12,
     "ЧужаяГолова": 13,
     "ЧужоеТело": 14,
+    "Змея": 15,
 
     "Фрукт": 20,
     "Фрукт1": 21,
@@ -114,12 +115,14 @@ class PositionData:
             fr = other % 10
             for entity in self.plate.entities:
                 # Проверить тип фрукта по коду.
-                match fr:
-                    case 1:
-                        return entity.entity_type == "ClientFruit" and entity.bonus_type == "growth"
-                    case 2:
-                        return entity.entity_type == "ClientFruit" and entity.bonus_type == "fruits"
-                return True
+                if entity.entity_type == "ClientFruit":
+                    match fr:
+                        case 1:
+                            return entity.bonus_type == "growth"
+                        case 2:
+                            return entity.bonus_type == "fruits"
+                        case 0:
+                            return True
             return False
         return False
 

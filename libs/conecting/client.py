@@ -206,8 +206,8 @@ class ClientConnector(SocConnector):
             loger.error("ConnectionRefusedError")
         except PermissionError:
             loger.error("PermissionError")
-        except OSError:
-            loger.error("OSError")
+        except OSError as err:
+            loger.error("OSError", str(err))
 
         return answer
 

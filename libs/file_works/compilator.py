@@ -106,7 +106,7 @@ def run(snake, map):""".format(**self.constants)
         line = line.replace("Вперед","return")
         
         if "пока " in line and " в " in line:
-            line = line.replace("пока ","for")
+            line = line.replace("пока ","for ")
             l1, l2 = line.split(" в ", maxsplit = 1)
             l2 = l2.replace(":", "")
             line = f"{l1} in range({l2}):"

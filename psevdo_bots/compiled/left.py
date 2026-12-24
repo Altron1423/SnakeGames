@@ -18,6 +18,7 @@ Fruit5 = 25
 СвоёТело = 12
 ЧужаяГолова = 13
 ЧужоеТело = 14
+Змея = 15
 Фрукт = 20
 Фрукт1 = 21
 Фрукт2 = 22
@@ -26,26 +27,23 @@ Fruit5 = 25
 Фрукт5 = 25
 
 def run(snake, map):
-    for dist in range(1, 8):
-        if map.PosInfo(-dist, 0) == Wall or map.PosInfo(-dist, 0) == Snake:
+    for dist in range(8):
+        if map.PosInfo(-dist, 0) == Стена or map.PosInfo(-dist, 0) == Змея:
             break
-        if map.PosInfo(-dist, 0) == Fruit:
+        if map.PosInfo(-dist, 0) == Фрукт:
             snake.Left()
             return
-    for dist in range(1, 8):
-        if map.PosInfo(dist, 0) == Wall or map.PosInfo(dist, 0) == Snake:
+    for dist in range(8):
+        if map.PosInfo(dist, 0) == Стена or map.PosInfo(dist, 0) == Змея:
             break
-        if map.PosInfo(dist, 0) == Fruit:
+        if map.PosInfo(dist, 0) == Фрукт:
             snake.Right()
             return
-    if map.PosInfo(1, 0) == Snake:
-        snake.Right()
-        return
-    if map.PosInfo(0, 1) == Snake:
+    if map.PosInfo(0, 1) == Змея:
         snake.Left()
         return
-    if map.PosInfo(0, 1) == Wall:
-        if map.PosInfo(-1, 0) == Wall:
+    if map.PosInfo(0, 1) == Стена:
+        if map.PosInfo(-1, 0) == Стена:
             snake.Right()
             return
         snake.Left()

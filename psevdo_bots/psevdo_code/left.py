@@ -1,18 +1,16 @@
-for dist in range(1, 8):
-    if PosInfo(-dist, 0) == Wall or PosInfo(-dist, 0) == Snake:
-        break
-    if PosInfo(-dist, 0) == Fruit:
-        Left()
-for dist in range(1, 8):
-    if PosInfo(dist, 0) == Wall or PosInfo(dist, 0) == Snake:
-        break
-    if PosInfo(dist, 0) == Fruit:
-        Right()
-if PosInfo(1, 0) == Snake:
-    Right()
-if PosInfo(0, 1) == Snake:
-    Left()
-if PosInfo(0, 1) == Wall:
-    if PosInfo(-1, 0) == Wall:
-        Right()
-    Left()
+пока dist в 8:
+    если позиция(-dist, 0) == Стена или позиция(-dist, 0) == Змея:
+        прервать
+    если позиция(-dist, 0) == Фрукт:
+        Влево()
+пока dist в 8:
+    если позиция(dist, 0) == Стена или позиция(dist, 0) == Змея:
+        прервать
+    если позиция(dist, 0) == Фрукт:
+        Вправо()
+если позиция(0, 1) == Змея:
+    Влево()
+если позиция(0, 1) == Стена:
+    если позиция(-1, 0) == Стена:
+        Вправо()
+    Влево()
