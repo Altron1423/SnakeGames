@@ -3,11 +3,13 @@ from typing import Literal
 from .item import Item
 
 
-BonusType = Literal["fruits"]
+BonusType = Literal["growth", "fruits"]
 BONUS_TEXTURE_MAP: dict[BonusType, str] = {
+    "growth": "fruit_growth",
     "fruits": "fruits",
 }
 BONUS_SCORE_MAP: dict[BonusType, int] = {
+    "growth": 100,
     "fruits": 1000,
 }
 

@@ -1,3 +1,4 @@
+from .. import theme
 import time
 import pygame as pg
 
@@ -287,7 +288,6 @@ class Button(Resizer):
             surface (pg.Surface): The surface to draw on.
             activ (bool): Whether the button is currently being activated.
         """
-        pg.draw.rect(surface, (0, 255, 0), (*self.position.tuple, *self.size.tuple))
         if self.visible:
             if not self.on:
                 status = 1
@@ -300,9 +300,21 @@ class Button(Resizer):
             else:
                 status = 4
 
-            self.polygons.reset_status(status)
-            self.polygons._redraw()
-            surface.blit(self.polygons.get_surf(), self.position.tuple)
+            address = self.manager.address
+            if address in theme.TITLES or address in ("game_select", "main_game_screen"):
+                rect = pg.Rect(self.position.tuple, self.size.tuple)
+                caption = self.text_polygon._text
+                if address == "game_select":
+                    primary = self.manager.selected_button == self.id
+                else:
+                    primary = (address == "main_menu" and self.id == 0) or caption in (
+                        "Играть", "Присоединиться", "Создать сервер", "Подключиться"
+                    )
+                theme.button(surface, rect, caption, status, primary)
+            else:
+                self.polygons.reset_status(status)
+                self.polygons._redraw()
+                surface.blit(self.polygons.get_surf(), self.position.tuple)
         elif self.visible is None:
             if self.recalc_position is not None or self.recalc_size is not None:
                 self.visible = True

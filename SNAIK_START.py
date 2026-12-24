@@ -13,6 +13,7 @@ from libs.conecting import ServerConnector, ClientConnector
 pg.init()
 
 from libs.save import SavesManager
+from libs.save.custom_map import install_map, map_info
 from libs.application import Application
 
 from libs.graphics.interface_elements.buttons_element import Button
@@ -46,6 +47,7 @@ class App(Application):
             "open_multiplayer_game": [self.open_multiplayer_game, None],
             "open_servers_file": [self.open_servers_file, None],
             "open_game_menu": [self.open_game_menu, None],
+            "import_map": [self.import_map, None],
             "save_select": [self.select_save, None],
         }
         game = {
@@ -54,6 +56,7 @@ class App(Application):
             "leave_game": [self.leave_game, None],
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
+            "toggle_camera": [self.toggle_camera, None],
         }
         settings = {
             "toggle_dataset_log": [self.toggle_dataset_log, None],
@@ -93,19 +96,92 @@ class App(Application):
                 self.server_game.main()
             self.client_game.main()
 
+    def on_resize(self):
+        if self.window_manager.mainWindow.name in ("single_saves", "online_servers"):
+            self.show_choices(self.scroll_offset)
+
+    def mouse_wheel(self, steps, position):
+        if not steps:
+            return
+        window = self.window_manager.mainWindow
+        if window.name == "main_game_screen" and self.run_game:
+            ui = self.client_game.interface
+            field = pg.Rect(0, ui.HEADER, *ui.surface_size.tuple)
+            if field.collidepoint(position):
+                self.client_game.camera.zoom(steps)
+        elif window.name in ("single_saves", "online_servers"):
+            listing = self.window_manager.get_window("game_select")
+            if pg.Rect(listing.position.tuple, listing.size.tuple).collidepoint(position):
+                self.show_choices(self.scroll_offset - steps)
+
     def open_single_game(self, bat: Button=None):
-        self.save_manager.load_from_dir()
-        self.main_screen.append_single_saves(self.save_manager.get_saves_name())
-        self.window_manager.set_main_window("single_saves")
-        self.window_manager.open_window("game_select")
+        self.open_choices(False)
 
     def open_multiplayer_game(self, bat: Button=None):
         self.connector = ClientConnector(self.user_data)
         self.servers = self.connector.find_servers()
-        self.main_screen.append_single_saves([f"{self.servers[i].name}" for i in range(len(self.servers))])
-        self.window_manager.set_main_window("online_servers")
-        self.window_manager.open_window("game_select")
+        self.open_choices(True)
 
+    def open_choices(self, online):
+        self.online = online
+        self.save_manager.load_from_dir()
+        self.window_manager.set_main_window("online_servers" if online else "single_saves")
+        self.window_manager.open_window("game_select")
+        self.refresh_choices()
+
+    def refresh_choices(self, selected=None):
+        # Keep server addresses separate from local save names, even if titles match.
+        self.choices = []
+        if self.online:
+            self.choices.extend((f"Сервер  ·  {s.name}", s.name, s) for s in self.servers)
+        for save in self.save_manager.saves:
+            if self.online:
+                info = map_info(save.path_save)
+                if info and info["slots"] >= 2:
+                    self.choices.append((f"Своя карта  ·  {save.name}  ·  мест: {info['slots']}", save.name, None))
+            else:
+                self.choices.append((save.name, save.name, None))
+        self.selected_index = next((i for i, (_, name, server) in enumerate(self.choices)
+                                    if server is None and name == selected), None)
+        self.save_selected = selected
+        self.selected_server = None
+        self.show_choices(self.selected_index or 0)
+        self.update_action()
+
+    def show_choices(self, offset):
+        listing = self.window_manager.get_window("game_select")
+        count = max(1, (listing.surface.get_height() - 4) // 66)
+        self.scroll_offset = max(0, min(offset, len(self.choices) - count))
+        rows = self.choices[self.scroll_offset:self.scroll_offset + count]
+        self.main_screen.append_single_saves([row[0] for row in rows])
+        listing.scroll_range = (self.scroll_offset, len(rows), len(self.choices))
+        if self.selected_index is not None:
+            listing.button_manager.selected_button = self.selected_index - self.scroll_offset
+
+    def update_action(self):
+        action = self.window_manager.mainWindow.button_manager.get_button(2)
+        action.set_work(self.save_selected is not None)
+        if self.online:
+            action.set_text("Создать сервер" if self.save_selected and not self.selected_server
+                            else "Подключиться")
+
+    def import_map(self, bat=None):
+        from tkinter import Tk, filedialog, messagebox
+        dialog = Tk()
+        dialog.withdraw()
+        try:
+            path = filedialog.askopenfilename(
+                parent=dialog, title="Добавить пользовательскую карту",
+                initialdir=self.path / "tools/map_generator", filetypes=[("Карта Excel", "*.xlsx")]
+            )
+            if path:
+                name = install_map(Path(path), self.save_manager, self.path / "dop_assets",
+                                   multiplayer=self.online)
+                self.refresh_choices(name)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Не удалось добавить карту", str(error), parent=dialog)
+        finally:
+            dialog.destroy()
 
     def open_servers_file(self, bat: Button=None):
         """Opens the saved server IP list in the default text editor."""
@@ -121,13 +197,19 @@ class App(Application):
         self.window_manager.close_window("game_select")
 
     def select_save(self, bat: Button=None):
-        self.save_selected = bat.text_polygon._text
+        bat.manager.selected_button = bat.id
+        self.selected_index = self.scroll_offset + bat.id
+        _, self.save_selected, self.selected_server = self.choices[self.selected_index]
+        self.update_action()
 
     def start_server_game(self, bat: Button=None):
         if self.save_selected is None:
             return
 
         self.connector = ServerConnector(self.user_data)
+        if not self.online:
+            self.connector.LOCALHOST = "127.0.0.1"
+            self.connector.server_port = 0
         self.connector.start_server()
 
         self.client_game = GameClient(self.user_data.name)
@@ -137,6 +219,7 @@ class App(Application):
             self.window_manager.get_window("main_game_screen")
         )
 
+        self.client_game.interface.map_title = self.save_selected
         self.server_game = GameServer()
         self.server_game.set_game_data(
             self.save_manager.load_full_save(
@@ -160,14 +243,11 @@ class App(Application):
         if self.save_selected is None:
             return
 
+        if self.selected_server is None:
+            self.start_server_game()
+            return
         self.connector.start_client()
-
-
-        for i_server in self.servers:
-            if i_server.name == self.save_selected:
-                address = i_server.address
-                break
-        self.connector.connect(address)
+        self.connector.connect(self.selected_server.address)
         self.client_game = GameClient(self.user_data.name)
         result = self.connector.synchronization_server_assets()
         if result is None:
@@ -222,6 +302,10 @@ class App(Application):
     def action_1(self, bat: Button=None):
         if self.client_game is not None:
             self.client_game.action_1()
+
+    def toggle_camera(self, bat: Button=None):
+        if self.client_game is not None:
+            self.client_game.toggle_camera()
 
     def pause(self, bat: Button=None):
         if self.client_game is not None:

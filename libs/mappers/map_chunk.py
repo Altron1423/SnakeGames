@@ -91,4 +91,5 @@ class MapChunkConfigMapper:
             plates=data["plates"],
             map_plates=data["map_plates"],
             height_map=data["height_map"],
+            fruit_weights=data.get("fruit_weights"),
         )

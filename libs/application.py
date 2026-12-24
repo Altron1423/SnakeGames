@@ -62,13 +62,23 @@ class Application:
                         self.key_press(event.key, event.type == pg.KEYDOWN)
                     elif event.type == pg.MOUSEBUTTONDOWN or event.type == pg.MOUSEBUTTONUP:
                         self.main_screen.window_manager.select(event)
+                    elif event.type == pg.MOUSEWHEEL:
+                        self.mouse_wheel(-event.y if getattr(event, "flipped", False) else event.y,
+                                         pg.mouse.get_pos())
                     elif event.type == pg.VIDEORESIZE:
                         self.main_screen.resize_main_screen(Size2(event.size))
+                        self.on_resize()
 
                 self.run_more()
                 self.main_screen.draw()
         except KeyboardInterrupt:
             self.exit()
+
+    def on_resize(self):
+        """Refresh any size-dependent content after window layout."""
+
+    def mouse_wheel(self, steps: int, position: tuple[int, int]):
+        """Handle vertical scrolling in the active window."""
 
     def key_press(self, key: str, key_down: bool):
         """Handles key press and release events.

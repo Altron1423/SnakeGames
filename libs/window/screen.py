@@ -11,6 +11,7 @@ from libs.Loger import loger
 from libs.mappers.screen import WindowMapper
 from libs.math import Size2, Vector2, Position2
 from libs.window.Mouse import Mouse
+from libs.graphics import theme
 from libs.loaders import StylerLoader, ImageLoader, ManyPolygonizerLoader
 
 
@@ -53,6 +54,7 @@ class MainScreen:
         self.center_screen = self.screen_size // 2
 
         self.screenOSN = pg.display.set_mode(self.screen_size.tuple, pg.RESIZABLE, pg.FULLSCREEN)
+        pg.display.set_caption("Snake Games")
         self.screen_main = pg.Surface(self.screen_size.tuple)
         self.mouse = Mouse()
 
@@ -187,9 +189,19 @@ class Window(Resizer):
     def draw(self, screen):
         if self.background is not None:
             self.surface.fill(self.background)
+        theme.menu(self.surface, self.name)
+        if self.name == "game_select" and not self.button_manager._buttons:
+            online = self.manager.mainWindow.name == "online_servers"
+            theme.text(self.surface, "Серверы не найдены" if online else "Нет сохранений",
+                       *self.surface.get_rect().center, 20, theme.MUTED, anchor="center")
         for i_task in self.first_draw_task:
             self.surface.blit(i_task[0], i_task[1])
         self.button_manager.draw()
+        if self.name == "game_select" and hasattr(self, "scroll_range"):
+            offset, visible, total = self.scroll_range
+            if total > visible:
+                w, h = self.surface.get_size()
+                pg.draw.rect(self.surface, theme.BLUE, (w-10, h*offset//total, 4, h*visible//total), border_radius=2)
         for i_task in self.second_draw_task:
             self.surface.blit(i_task[0], i_task[1])
         self.first_draw_task = []
@@ -201,6 +213,8 @@ class Window(Resizer):
 
     def set_surface_size(self, surface_size: Size2):
         super().set_surface_size(surface_size)
+        if self.name == "game_select" and self.size.z < 1:
+            self.size = Size2(self.size.x, 1)
         self.surface = pg.Surface(self.size.tuple, pg.SRCALPHA, 32)
         self.button_manager.set_surface(self.surface)
 
@@ -396,8 +410,8 @@ class WindowManager:
                 type="button",
                 text=buttons[i_button],
                 triggers={("m1", True): "run_function:window/save_select"},
-                position=Recalc(None, Vector2(100, 25 + i_button * 100)),
-                size=Recalc(None, Vector2(400, 75)),
+                position=Recalc(None, Vector2(20, 16 + i_button * 66)),
+                size=Recalc(Vector2(1, 0), Vector2(-40, 54)),
                 polygons_name="interface",
             )
             window.add_button(dto)

@@ -33,3 +33,4 @@ class MapChunkConfigDTO:
     plates: dict[str, str]
     map_plates: list[list[str | int]]
     height_map: list[list[int]]
+    fruit_weights: dict[str, list[list[float]]] | list[list[float]] | None = None

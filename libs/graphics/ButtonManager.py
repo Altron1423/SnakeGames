@@ -47,6 +47,7 @@ class ButtonManager:
         self.mouse = mouse
         self.last_polygonizer = None
         self.address = "main"
+        self.selected_button = None
         self.surface = None
         self.active_button = None
         self.dynamic_position_X = Bars(0, 0, 0)
@@ -233,6 +234,7 @@ class ButtonManager:
 
     def cleen_buttons(self):
         """Clears all buttons from the manager."""
+        self.active_button = self.selected_button = None
         self._buttons = []
 
     def select(self, event: pg.event.Event):

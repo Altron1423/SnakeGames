@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Callable, Generator, Any
 
 from .AI_worker import AIWorker
+from .entitys.fruit import BONUS_TEXTURE_MAP
 from .entitys import ClientPlayer, ClientEnemy, ClientFruit, ClientSnakeSegment
 from .. import GameDataToClientDTO, GameDataToServerDTO, ClientPlayerDTO, loger
 from ..save import MapPlate, PLATE_SIZE, MapBlock
@@ -12,6 +13,7 @@ from ..loaders.animator_loader import animator_loader
 from ..loaders.entity_loader import player_loader
 from ..window.screen import Window
 from ..window.camera import Camera
+from ..graphics.game_interface import GameInterface
 
 L2 = 2 ** 0.5
 
@@ -103,7 +105,9 @@ class GameClient:
         self.send_game_data = send_game_data
         self.window = window
 
-        self.camera = Camera(window, self.__get_info_positon__)
+        self.interface = GameInterface(window)
+        self.follow_player = False
+        self.camera = Camera(self.interface, self.__get_info_positon__)
         self.camera.set_new_target_position(self.camera_target_position)
         self.camera.entities = self.entities
 
@@ -149,16 +153,23 @@ class GameClient:
         _ = self.send_game_data
         loger.status("GameClient started")
 
+    def toggle_camera(self):
+        self.follow_player = not self.follow_player
+        self.camera_target_position = self.camera.position.copy()
+
     def draw(self):
         """Renders the current view.
         """
         if self.map_block is not None:
-            new_pos = self.camera_target_position + self.camera_speed * 8
-            if new_pos in self.map_block.size_coordinate:
-                self.camera_target_position = new_pos
+            if self.follow_player:
+                self.camera_target_position = self.player.position.copy()
+            else:
+                new_pos = self.camera_target_position + self.camera_speed * 8
+                if new_pos in self.map_block.size_coordinate:
+                    self.camera_target_position = new_pos
             self.camera.set_new_target_position(self.camera_target_position)
             self.camera.update()
-            self.window.add_task_draw(1, (self.camera.get_surface(), (0, 0)))
+            self.interface.draw(self, self.camera.get_surface())
 
     def update_entities(self, entities, animation_tick: int):
         """Synchronizes client entities with server data.
@@ -173,7 +184,9 @@ class GameClient:
                 if entity.class_type == "Player":
                     ent = ClientEnemy()
                 elif entity.class_type == "Fruit":
-                    ent = ClientFruit(entity.color)
+                    # The wire format carries the animator name in color.
+                    kind = next(k for k, texture in BONUS_TEXTURE_MAP.items() if texture == entity.color)
+                    ent = ClientFruit(kind)
                 elif entity.class_type == "SnakeSegment":
                     ent = ClientSnakeSegment()
                 else:
@@ -213,7 +226,7 @@ class GameClient:
                 self.entities[segment].is_own = True
         
         if was_create:
-            self.camera_target_position = self.player.position
+            self.camera_target_position = self.player.position.copy()
             self.camera.set_position(self.camera_target_position)
             self.ai_worker = AIWorker(self.player)
             self.ai_worker.map_block = self.map_block

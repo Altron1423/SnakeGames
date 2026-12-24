@@ -62,7 +62,7 @@ class Dimension:
         else:
             map_block.position = position
 
-        if map_block.name not in self.using_blocks:
+        if len(self.using_blocks) and map_block.name not in self.using_blocks:
             raise BlockNotInDimensionException(f"Блок <{map_block.name}>, не может существовать в <{self.name}>.")
         if not self.test_block_on_matrix(position, map_block):
             return False

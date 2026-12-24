@@ -6,7 +6,7 @@ from libs.math import Position2
 from . import GameStartException
 from libs.save import SaveFull, MapBlock, HALF_PLATE_SIZE_V
 from libs.generators import SaveCreateTest
-from .entitys import Player, Enemy, Fruit
+from .entitys import Player, Enemy
 from .. import GameDataToClientDTO, GameDataToServerDTO
 from ..Loger import loger
 from ..loaders.entity_loader import player_loader
@@ -142,6 +142,8 @@ class GameServer:
         if not self.save:
             raise GameStartException()
         self.map_block = self.save.spawn_map_block
+        if any(c and c.fruit_weights is not None for row in self.map_block.form for c in row):
+            self.map_block.spawn_fruit()
         loger.status("GameServer started")
 
     def main(self):
@@ -153,7 +155,7 @@ class GameServer:
             self.game_tick += 1
 
             if self.game_tick % 30 == 0 and not self.pause:
-                was_create = self.map_block.add_fruit(Fruit("fruits"))
+                was_create = self.map_block.spawn_fruit()
                 loger.log(f"create fruit {was_create=}")
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
