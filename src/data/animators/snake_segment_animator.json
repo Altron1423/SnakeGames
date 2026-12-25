@@ -1,7 +1,7 @@
 {
   "type": "entity_animator",
   "data": {
-    "name": "snake_segment_animator",
+    "name": "snake_segment_animator2",
     "size": "<Size:32,32>",
     "animation_pack": {
       "r": {

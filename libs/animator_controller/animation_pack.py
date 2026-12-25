@@ -28,7 +28,7 @@ class AnimationPack:
         self._animation_seed = 0
         self.time_to_surface = 10
 
-    def get_surface(self, tick: int = 0) -> pg.Surface:
+    def get_surface(self, tick: float = 0, shift:int = None) -> pg.Surface:
         """Retrieves the current surface for a given tick.
 
         Args:
@@ -39,8 +39,12 @@ class AnimationPack:
         """
         if self.count == 0:
             return None
-        frame_index = (tick + self._animation_seed) // max(1, self.time_to_surface)
-        frame_index = min(frame_index, self.count - 1)
+        tick = min(tick+0.07, 1)-0.001
+        if shift is not None:
+            l = len(self.surfaces) // 2
+            frame_index = (int(l * tick) + shift * l) % len(self.surfaces)
+        else:
+            frame_index = int(len(self.surfaces) * tick)
         return self.surfaces[frame_index]
 
     def add_surface(self, surface: pg.Surface):

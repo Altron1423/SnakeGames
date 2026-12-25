@@ -115,7 +115,6 @@ class Camera:
     target_position: Position2
     position: Position2
     player: "Player"
-    # player_animator: EntityAnimator
     entities: dict[str, ClientEnemy]
     was_new: bool = False
     animation_tick: int = 0
@@ -145,7 +144,6 @@ class Camera:
             player_animator (EntityAnimator): The animator for the player.
         """
         self.window = window
-        self.name_font = pg.font.SysFont("arial", 16)
         self.get_info_positon = func
         self.entities = {}
         self.target_position = self.position = Position2()
@@ -181,9 +179,9 @@ class Camera:
                 if map_plate.layer:
                     if map_plate.texture is not None:
                         surf = image_loader.get(map_plate.texture)
-                        # if surf is not None:
-                        #     surf = pg.transform.scale(surf, self.plate_size.tuple)
-                        #     self.surface.blit(surf, pos.tuple)
+                        if surf is not None:
+                            surf = pg.transform.scale(surf, self.plate_size.tuple)
+                            self.surface.blit(surf, pos.tuple)
                     else:
                         pg.draw.rect(self.surface, map_plate.color, pos_plate_draw)
 
@@ -202,7 +200,7 @@ class Camera:
                     )
                     pg.draw.rect(self.surface, (255, 0, 0), pos_plate_draw, 2)
 
-    def _draw_animated_entity(self, entity: ClientEnemy, animation_tick: int | None = None):
+    def _draw_animated_entity(self, entity: ClientEnemy, animation_tick: float | None = None):
         """Draws one client entity using its own EntityAnimator."""
         position = (
             self.screen_center
@@ -211,15 +209,17 @@ class Camera:
         surface = entity.get_surface(animation_tick)
         if surface is not None:
             rect = surface.get_rect(center=position.tuple)
+            # rect = surface.get_rect(center=(position - entity.orientation * PLATE_SIZE * self.scale * animation_tick).tuple)
             self.surface.blit(surface, rect)
             if entity.name and entity.name.strip():
-                return rect
+                # return rect
+                return surface.get_rect(center=(position + entity.orientation * PLATE_SIZE * self.scale * (animation_tick - 0.5)).tuple)
 
-    def draw_entity(self, entity: ClientEnemy, animation_tick: int | None = None):
+    def draw_entity(self, entity: ClientEnemy, animation_tick: float | None = None):
         """Draws a remote entity and each of its body segment entities."""
         return self._draw_animated_entity(entity, animation_tick)
 
-    def draw_entities(self, animation_tick: int | None = None):
+    def draw_entities(self, animation_tick: float | None = None):
         labels = []
         for entity in self.entities.values():
             head = self.draw_entity(entity, animation_tick)
@@ -227,7 +227,7 @@ class Camera:
                 labels.append((entity.name, head))
         # Draw after the segments so they cannot cover the text.
         for name, head in labels:
-            label = self.name_font.render(name, True, "white")
+            label = self.name_font.render(name, True, "red")
             self.surface.blit(label, label.get_rect(midbottom=(head.centerx, head.top - 3)))
 
     def get_surface(self):
@@ -246,7 +246,7 @@ class Camera:
         Returns:
             Position2: The movement vector.
         """
-        move_on = (self.target_position - self.position) // 25
+        move_on = (self.target_position - self.position) // 10
         return move_on
 
     def update_map(self):
@@ -285,11 +285,11 @@ class Camera:
 
         if self.was_new:
             self.__update_entities__()
-        self.update_map()
-        if self.cache_background is None or self.snapshot_cache != [self.position, self.count_plate_width]:
+        if self.cache_background is None or self.snapshot_cache != [self.position, self.count_plate_width, self.scale]:
+            self.update_map()
             self.draw()
             self.cache_background = self.surface.copy()
-            self.snapshot_cache = [self.position, self.count_plate_width]
+            self.snapshot_cache = [self.position, self.count_plate_width, self.scale]
         else:
             self.surface = self.cache_background.copy()
         self.draw_entities(self.animation_tick)
@@ -351,6 +351,7 @@ class Camera:
         self.window_plate_size = Size2(columns, self.count_plate_height)
         self.window_plate_size_range = self.window_plate_size + 2
         self.scale = self.plate_size.x / PLATE_SIZE
+        self.name_font = pg.font.SysFont("arial", int(16 * self.scale), bold=True)
         # Align the tile grid and entities to the same pixel, even for odd viewport sizes.
         self.center_pos = self.window_plate_size // 2
         self.screen_center = Vector2(self.surface_size.x // 2, self.surface_size.z // 2)

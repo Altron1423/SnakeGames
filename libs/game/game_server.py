@@ -34,8 +34,9 @@ class GameServer:
     load_players: dict[str, Player]
     players_in_game: dict[str, Player]
     ticker: Ticker
+    server_tick_rate: int
     game_tick: int
-    animation_tick: int
+    animation_progress: float
     pause: bool
     winer: str | None
     last_live: list
@@ -45,8 +46,9 @@ class GameServer:
         self.load_players = {}
         self.players_in_game = {}
         self.ticker = MainTicker
+        self.server_tick_rate = 30
         self.game_tick = 0
-        self.animation_tick = 0
+        self.animation_progress = 0.0
         self.pause = True
         self.game_was_run = False
         self.winer = None
@@ -154,19 +156,20 @@ class GameServer:
 
     def main(self):
         """The main server loop iteration."""
+        # print("="*20)
         if not self.pause:
-            self.animation_tick += 1
+            self.animation_progress = (int(self.ticker) % self.server_tick_rate) / self.server_tick_rate
         lps = list(self.map_block.players.keys())
         if self.max_player > 1 and len(lps) <= 1:
             self.pause = True
-            self.animation_tick = 0
+            self.animation_progress = 0.0
             if self.game_was_run:
                 if len(lps) == 1:
                     self.winer = lps[0]
                 elif len(lps) == 0:
                     self.winer = str(self.last_live)
             self.last_live = lps.copy()
-        elif self.ticker % 18 and not self.pause:
+        elif self.ticker % self.server_tick_rate and not self.pause:
                 self.game_tick += 1
                 self.game_was_run = True
 
@@ -186,13 +189,14 @@ class GameServer:
 
             if not self.pause:
                 player.update(self.game_tick)
+                # input()
             # if self.pause and self.game_was_run:
             #     print("Winner", self.winer)
             if act.action == "re_pause":
                 self.pause = not self.pause
                 self.game_was_run = False
             self.send_to_user(
-                player.get_data_for_client(self.game_tick, self.winer, self.animation_tick),
+                player.get_data_for_client(self.game_tick, self.winer, self.animation_progress),
                 user_name
             )
         if not self.pause:

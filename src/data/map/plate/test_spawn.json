@@ -5,7 +5,7 @@
     "type": "spawn",
     "changeable": true,
     "color": [50, 50, 50],
-    "texture": null,
+    "texture": "grass",
     "layer": 1
   }
 }

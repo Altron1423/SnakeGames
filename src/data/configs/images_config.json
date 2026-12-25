@@ -4,11 +4,14 @@
     "snake_head": "src/data/images/SnHead.png",
     "snake_body": "src/data/images/snake.png",
     "snake_tail": "src/data/images/SnTail.png",
+    "snake_segments": "src/data/images/Snake_texture.png",
 
     "fruit_growth": "src/data/images/fruits.png",
     "fruits": "src/data/images/fruit.png",
 
     "stone": "src/data/images/TileStone2.png",
+    "bush": "src/data/images/Bush2.png",
+    "grass": "src/data/images/Grass.png",
 
     "button_texture_1": "src/data/images/button_texture_1.png",
     "button_texture_2": "src/data/images/button_texture_2.png",

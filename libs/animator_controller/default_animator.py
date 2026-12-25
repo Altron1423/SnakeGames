@@ -24,6 +24,7 @@ class DefaultAnimator:
     scale_surface: dict[str, AnimationPack]
     type: str | None
     tick: Tick
+    animation_shift_tick: int | None
 
     def __init__(self, tick: Tick):
         """Initializes the DefaultAnimator.
@@ -37,9 +38,9 @@ class DefaultAnimator:
         self.scale_surface = {}
         self.type = None
         self.tick = tick
-        self.animation_start_tick: int | None = None
+        self.animation_shift_tick = None
 
-    def get_surface(self, animation_tick: int | None = None) -> None | pg.Surface:
+    def get_surface(self, animation_tick: float = 0) -> None | pg.Surface:
         """Gets the current surface for the active animation type.
 
         Returns:
@@ -47,11 +48,7 @@ class DefaultAnimator:
         """
         if self.type is None:
             return None
-        current_tick = int(self.tick) if animation_tick is None else animation_tick
-        if self.animation_start_tick is None:
-            self.animation_start_tick = current_tick
-        elapsed_ticks = max(0, current_tick - self.animation_start_tick)
-        return self.scale_surface[self.type].get_surface(elapsed_ticks)
+        return self.scale_surface[self.type].get_surface(animation_tick, shift=self.animation_shift_tick)
 
     def add_animation_pack(self, name: str, animator_pack: AnimationPack):
         """Adds an animation pack to the animator.
@@ -75,9 +72,9 @@ class DefaultAnimator:
             self.type = type_d
             self.animation_start_tick = None
 
-    def restart_animation(self, animation_tick: int):
+    def shift_animation(self, animation_tick: int):
         """Restarts the current animation from its first frame."""
-        self.animation_start_tick = animation_tick
+        self.animation_shift_tick = animation_tick
 
     def set_scale(self, scale: float):
         """Sets the scale for the animations.

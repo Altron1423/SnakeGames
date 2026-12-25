@@ -27,7 +27,7 @@ class Player(Entity):
 
     body: list[SnakeSegment]
 
-    INITIAL_LENGTH = 3
+    INITIAL_LENGTH = 4
 
     def __init__(self):
         super().__init__()
@@ -174,9 +174,23 @@ class Player(Entity):
 
             segment.__move_on_positions__(new_segment_position)
             if index - 1 >= 0:
-                segment.orientation = self.body[index-1].orientation.copy()
+                s = self.body[index-1]
             else:
-                segment.orientation = self.orientation.copy()
+                s = self
+            if segment.orientation.manhattan != 1:
+                if abs(segment.orientation.x) == 2:
+                    segment.orientation = Vector2(segment.orientation.x // 2, 0)
+                elif abs(segment.orientation.z) == 2:
+                    segment.orientation = Vector2(0, segment.orientation.z // 2)
+                else:
+                    print("ERROR ORIENTATION", segment.orientation)
+                    segment.orientation = Vector2(0, 0)
+            if segment.orientation != s.orientation:
+                if s.orientation.manhattan == 1:
+                    segment.orientation += s.orientation * 2
+                else:
+                    segment.orientation = s.orientation.copy()
+
 
 
         if move_result == 1 and interacted_entity is not None:
@@ -203,7 +217,7 @@ class Player(Entity):
             self.body[-1].color = "t"
 
             self.self_segments.append(self.body[-1].id)
-            
+
             print([e.color for e in self.body])
             print("Grow finish")
 
@@ -213,7 +227,7 @@ class Player(Entity):
         super().__lvl_up__()
         print("PLAYER UP!")
 
-    def get_data_for_client(self, game_tick, winer: str | None, animation_tick=0) -> GameDataToClientDTO:
+    def get_data_for_client(self, game_tick, winer: str | None, animation_tick: float=0) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
         if self._is_dead:
             pass

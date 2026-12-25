@@ -79,6 +79,7 @@ class App(Application):
             password=CORE.secret_code
         )
         self.save_manager.set_path_save(self.path.joinpath(CORE.saves_directory))
+        self.compile_pseudo()
 
     def run_more(self):
         if self.run_game:
@@ -187,12 +188,13 @@ class App(Application):
             dialog.destroy()
 
     def import_code(self, *bat):
-        self.import_code_file(False)
+        self.import_code_file(self.path / "psevdo_bots" / "compiled")
 
     def import_psevdo_code(self, *bat):
-        self.import_code_file()
+        self.import_code_file(self.path / "psevdo_bots" / "psevdo_code")
+        self.compile_pseudo()
 
-    def import_code_file(self, need_compile: bool = True):
+    def import_code_file(self, target_path: Path):
         from tkinter import Tk, filedialog, messagebox
         dialog = Tk()
         dialog.withdraw()
@@ -203,14 +205,7 @@ class App(Application):
                 initialdir=desktop, filetypes=[("Фйал с кодом", "*.py")]
             )
             if path:
-                target = self.path / "psevdo_bots"
-                if need_compile:
-                    target /= "psevdo_code"
-                else:
-                    target /= "compiled"
-                shutil.copy2(Path(path), target)
-                if need_compile:
-                    self.compile_pseudo()
+                shutil.copy2(Path(path), target_path)
         except (OSError, ValueError) as error:
             messagebox.showerror("Не удалось добавить код", str(error), parent=dialog)
         finally:
@@ -273,6 +268,7 @@ class App(Application):
         self.client_game.start()
         self.run_game = True
         self.open_game_screen()
+        self.compile_pseudo()
 
     def start_client_game(self, bat: Button=None):
         if self.save_selected is None:

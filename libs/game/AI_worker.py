@@ -134,10 +134,10 @@ class Snake:
     player: ClientPlayer
     action: str
     rd: dict = {
-        'right': 1,
-        'left': 3,
-        'down': 2,
-        'up': 0,
+        'r': 1,
+        'l': 3,
+        'd': 2,
+        'u': 0,
     }
     rotate_transformation: list = [
         lambda x, y: (x, -y),
@@ -171,7 +171,7 @@ class Snake:
 
     @property
     def rotate(self) -> int:
-        return self.rd[self.player.direction_view]
+        return self.rd[self.player.direction_view[0]]
 
     @property
     def rotate_func(self) -> Callable[[int, int], tuple[int, int]]:
@@ -284,7 +284,10 @@ class AIWorker:
     def run(self):
         self.map.clear()
         matr = self.map.get_matrix_map()
-
+        # matr = []
+        # for line in matr[::-1]:
+        #     print(str(line).replace(" 0", "  0").replace("[0", "[ 0"))
+        # print("="*20)
         if SETTINGS["bot"].startswith("model:"): # смотрим режим, идём по пути МЛ бота или псевдокод бота
             self.snake.action = self._get_model_bot().predict(matr)
         else:

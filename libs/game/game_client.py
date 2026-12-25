@@ -163,16 +163,17 @@ class GameClient:
         """
         if self.map_block is not None:
             if self.follow_player:
-                self.camera_target_position = self.player.position.copy()
+                self.camera_target_position = self.player.position + self.player.orientation * PLATE_SIZE * (self.animation_tick - 0.5)
+                self.camera.set_new_target_position(self.camera_target_position)
             else:
                 new_pos = self.camera_target_position + self.camera_speed * 11
                 if new_pos in self.map_block.size_coordinate:
                     self.camera_target_position = new_pos
-            self.camera.set_new_target_position(self.camera_target_position)
+                self.camera.set_new_target_position(self.camera_target_position)
             self.camera.update()
             self.interface.draw(self, self.camera.get_surface(), self.winer)
 
-    def update_entities(self, entities, animation_tick: int):
+    def update_entities(self, entities):
         """Synchronizes client entities with server data.
 
         Args:
@@ -202,7 +203,7 @@ class GameClient:
                 self.camera.was_new = True
             else:
                 names.remove(entity.id)
-            ent.update_from_server(entity, animation_tick)
+            ent.update_from_server(entity)
         for name in names:
             self.map_block.remove_entity(self.entities[name])
             self.entities.pop(name)
@@ -264,7 +265,7 @@ class GameClient:
                         self.ai_worker.map_block = self.map_block
                 self.animation_tick = act.animation_tick
                 self.camera.animation_tick = self.animation_tick
-                self.update_entities(act.entities, self.animation_tick)
+                self.update_entities(act.entities)
                 self.update_player(act.player, act.position)
                 if self.winer is None:
                     self.winer = act.winer

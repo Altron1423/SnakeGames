@@ -247,6 +247,10 @@ class Vector2:
         v.z = self.z
         return v
 
+    @property
+    def manhattan(self):
+        """Returns the manhattan distance between two vectors."""
+        return abs(self.x) + abs(self.z)
 
     @property
     def tuple(self):

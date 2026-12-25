@@ -75,4 +75,4 @@ class GameDataToClientDTO:
     player: ClientPlayerDTO
     position: Position2
     winer: str | None
-    animation_tick: int = 0
+    animation_tick: float = 0.0

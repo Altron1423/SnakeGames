@@ -1,0 +1,108 @@
+{
+  "type": "entity_animator",
+  "data": {
+    "name": "snake_segment_animator",
+    "size": "<Size:32,32>",
+    "animation_pack": {
+      "r_r": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 0
+      },
+      "d_d": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 1
+      },
+      "l_l": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 2
+      },
+      "u_u": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 3
+      },
+
+      "r_u": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 4
+      },
+      "d_r": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 5
+      },
+      "l_d": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 6
+      },
+      "u_l": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 7
+      },
+
+      "r_d": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 8
+      },
+      "d_l": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 9
+      },
+      "l_u": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 10
+      },
+      "u_r": {
+        "texture": "snake_segments",
+        "length": 8,
+        "speed": 3,
+        "line": 11
+      },
+
+      "d_t": {
+        "texture": "snake_tail",
+        "length": 6,
+        "speed": 3,
+        "line": 0
+      },
+      "l_t": {
+        "texture": "snake_tail",
+        "length": 6,
+        "speed": 3,
+        "line": 3
+      },
+      "u_t": {
+        "texture": "snake_tail",
+        "length": 6,
+        "speed": 3,
+        "line": 1
+      },
+      "r_t": {
+        "texture": "snake_tail",
+        "length": 6,
+        "speed": 3,
+        "line": 2
+      }
+    }
+  }
+}

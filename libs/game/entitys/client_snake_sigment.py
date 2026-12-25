@@ -1,6 +1,7 @@
-from libs import EntityToClientDTO, entity_animator_loader
+from libs import EntityToClientDTO, entity_animator_loader, PLATE_SIZE
 from libs.animator_controller import EntityAnimator
 from .snake_segment import SnakeSegment
+from libs.math import Vector2
 
 
 class ClientSnakeSegment(SnakeSegment):
@@ -19,32 +20,58 @@ class ClientSnakeSegment(SnakeSegment):
         super().__init__(None)
         self.animator = entity_animator_loader.get_new("snake_segment_animator")
 
-    def update_from_server(self, data: EntityToClientDTO, animation_tick: int = 0):
+    def update_from_server(self, data: EntityToClientDTO):
         """Updates the fruit's state from server data.
 
         Args:
             data (EntityToClientDTO): The server data containing fruit information.
         """
-        moved = self.position != data.position
         self.__move_on_positions__(data.position)
         self.color = data.color
         self.orientation = data.orientation
         if self.animator is not None:
-            self.animator.set_type(self.direction_view + self.color)
-            if moved:
-                self.animator.restart_animation(animation_tick)
+            t = self.direction_view
+            if self.color:
+                t = f"{t[-1:]}_{self.color}"
+                self.animator.shift_animation(0)
+                self.animator.shift_animation(None)
+            else:
+                p = self.position // PLATE_SIZE
+                self.animator.shift_animation((p.x + p.z) % 2)
+
+            self.animator.set_type(t)
 
     @property
     def direction_view(self) -> str:
-        if self.orientation.x > 0:
-            self.last_direction_view = "right"
-        elif self.orientation.x < 0:
-            self.last_direction_view = "left"
-        elif self.orientation.z > 0:
-            self.last_direction_view = "down"
-        elif self.orientation.z < 0:
-            self.last_direction_view = "up"
-        return self.last_direction_view[0]
+        if self.orientation == Vector2(1, 0):
+            return "r_r"
+        elif self.orientation == Vector2(0, 1):
+            return "d_d"
+        elif self.orientation == Vector2(-1, 0):
+            return "l_l"
+        elif self.orientation == Vector2(0, -1):
+            return "u_u"
+
+        if self.orientation == Vector2(1, -2):
+            return "r_u"
+        elif self.orientation == Vector2(2, 1):
+            return "d_r"
+        elif self.orientation == Vector2(-1, 2):
+            return "l_d"
+        elif self.orientation == Vector2(-2, -1):
+            return "u_l"
+
+        if self.orientation == Vector2(1, 2):
+            return "r_d"
+        elif self.orientation == Vector2(-2, -1):
+            return "d_l"
+        elif self.orientation == Vector2(-1, 2):
+            return "l_u"
+        elif self.orientation == Vector2(2, -1):
+            return "u_r"
+
+        return ""
+
 
     def set_scale(self, scale: float):
         """Sets the scale factor for the fruit's visual representation.

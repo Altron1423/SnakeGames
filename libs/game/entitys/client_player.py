@@ -41,15 +41,15 @@ class ClientPlayer(Player):
 
     @property
     def direction_view(self) -> str:
-        if self.orientation.x > 0:
-            self.last_direction_view = "right"
-        elif self.orientation.x < 0:
-            self.last_direction_view = "left"
-        elif self.orientation.z > 0:
-            self.last_direction_view = "down"
-        elif self.orientation.z < 0:
-            self.last_direction_view = "up"
-        return self.last_direction_view
+        if self.orientation == Vector2(1, 0):
+            return "r_u"
+        elif self.orientation == Vector2(0, 1):
+            return "d_u"
+        elif self.orientation == Vector2(-1, 0):
+            return "l_u"
+        elif self.orientation == Vector2(0, -1):
+            return "u_u"
+        return ""
 
     @property
     def type_action(self) -> str:

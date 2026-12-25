@@ -23,9 +23,8 @@ class ClientEnemy(Enemy):
         self.scaled_collision = self.collision * 1
         self.color = None
 
-    def update_from_server(self, data: EntityToClientDTO, animation_tick: int = 0):
+    def update_from_server(self, data: EntityToClientDTO):
         """Updates this entity and restarts its animation when it moves."""
-        moved = self.position != data.position
         self.id = data.id
         self.name = data.name
         self.__move_on_positions__(data.position)
@@ -34,8 +33,6 @@ class ClientEnemy(Enemy):
 
         if self.animator is not None:
             self.animator.set_type(self.preferential_orientation)
-            if moved:
-                self.animator.restart_animation(animation_tick)
 
     def set_scale(self, scale: float):
         if self.animator is not None:
