@@ -33,11 +33,7 @@ class ClientSnakeSegment(SnakeSegment):
             t = self.direction_view
             if self.color:
                 t = f"{t[-1:]}_{self.color}"
-                self.animator.shift_animation(0)
-                self.animator.shift_animation(None)
-            else:
-                p = self.position // PLATE_SIZE
-                self.animator.shift_animation((p.x + p.z) % 2)
+            self.animator.shift_animation((self.position // PLATE_SIZE).manhattan % 2)
 
             self.animator.set_type(t)
 

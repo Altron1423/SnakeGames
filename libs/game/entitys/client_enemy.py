@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from libs import EntityToClientDTO, entity_animator_loader
+from libs import EntityToClientDTO, entity_animator_loader, PLATE_SIZE
 from libs.math import Position2, Vector2
 from .enemy import Enemy
 from ...animator_controller import EntityAnimator
@@ -33,6 +33,7 @@ class ClientEnemy(Enemy):
 
         if self.animator is not None:
             self.animator.set_type(self.preferential_orientation)
+            self.animator.shift_animation((self.position // PLATE_SIZE).manhattan % 2)
 
     def set_scale(self, scale: float):
         if self.animator is not None:

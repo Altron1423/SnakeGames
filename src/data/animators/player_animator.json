@@ -5,28 +5,28 @@
     "size": "<Size:32,32>",
     "animation_pack": {
       "d": {
-        "texture": "snake_head",
-        "length": 6,
+        "texture": "snake_segments",
+        "length": 12,
         "speed": 3,
-        "line": 1
+        "line": 17
       },
       "l": {
-        "texture": "snake_head",
-        "length": 6,
+        "texture": "snake_segments",
+        "length": 12,
         "speed": 3,
-        "line": 3
+        "line": 19
       },
       "u": {
-        "texture": "snake_head",
-        "length": 6,
+        "texture": "snake_segments",
+        "length": 12,
         "speed": 3,
-        "line": 0
+        "line": 16
       },
       "r": {
-        "texture": "snake_head",
-        "length": 6,
+        "texture": "snake_segments",
+        "length": 12,
         "speed": 3,
-        "line": 2
+        "line": 18
       }
     }
   }
