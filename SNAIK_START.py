@@ -4,7 +4,7 @@ import shutil
 
 import pygame as pg
 
-from libs import GameServer, GameClient, loger
+from libs import GameServer, GameClient, GameTurnir, loger
 from libs.dtos import ConnectClientDTO, ConnectServerDTO
 from libs.Core import CORE
 
@@ -23,7 +23,7 @@ from libs.conecting import ServerConnector, ClientConnector
 
 class App(Application):
     save_manager:SavesManager = SavesManager()
-    server_game: GameServer | None = None
+    server_game: GameServer | GameTurnir | None = None
     client_game: GameClient | None = None
     run_game: bool = False
     connector: ServerConnector | ClientConnector | None = None
@@ -51,6 +51,7 @@ class App(Application):
         game = {
             "start_server_game": [self.start_server_game, None],
             "start_client_game": [self.start_client_game, None],
+            "start_turnir_game": [self.start_turnir_game, None],
             "leave_game": [self.leave_game, None],
             "moving_to": [self.moving_to, None],
             "pause": [self.pause, None],
@@ -230,6 +231,38 @@ class App(Application):
         _, self.save_selected, self.selected_server = self.choices[self.selected_index]
         self.update_action()
 
+    def start_turnir_game(self, *bat):
+        self.connector = ServerConnector(self.user_data, save_name=self.save_selected)
+        if not self.online:
+            self.connector.LOCALHOST = "127.0.0.1"
+            self.connector.server_port = 0
+        self.connector.start_server()
+
+        self.client_game = GameClient(self.user_data.name)
+        self.client_game.set_game_data(
+            self.connector.get_data_from_server,
+            self.connector.send_game_data,
+            self.window_manager.get_window("main_game_screen")
+        )
+
+        self.client_game.interface.map_title = self.save_selected
+        self.server_game = GameTurnir()
+        self.server_game.set_game_data(
+            self.save_manager,
+            8,
+            self.connector.get_user_action,
+            self.connector.send_to_user,
+            self.user_data.name
+        )
+        self.connector.open_connection(
+            self.server_game.player_connect,
+            self.server_game.player_disconnect
+        )
+        self.server_game.start()
+        self.client_game.start()
+        self.run_game = True
+        self.open_game_screen()
+
     def start_server_game(self, bat: Button=None):
         if self.save_selected is None:
             return
@@ -249,6 +282,7 @@ class App(Application):
 
         self.client_game.interface.map_title = self.save_selected
         self.server_game = GameServer()
+        print(self.save_selected)
         self.server_game.set_game_data(
             self.save_manager.load_full_save(
                 self.save_selected
@@ -310,7 +344,7 @@ class App(Application):
         self.window_manager.set_main_window("download_screen")
         self.window_manager.close_window("game_select")
         loger.log("Start download")
-        input()
+        # input()
         self.connector.load_new_assets(counts, token)
         self.start_client_game()
         # self.main_screen.window_manager.load_windows()

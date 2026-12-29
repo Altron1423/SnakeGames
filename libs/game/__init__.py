@@ -5,3 +5,4 @@ from .entitys import *
 
 from .game_server import GameServer
 from .game_client import GameClient
+from .game_turnir import GameTurnir

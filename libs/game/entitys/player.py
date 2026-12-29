@@ -21,7 +21,7 @@ class Player(Entity):
     last_input_game_tick: int = -1
     new_orientation: Vector2
     color: str
-    last_map_block: MapBlock
+    last_map_block: MapBlock | None
 
     self_segments: list[int]
 
@@ -34,10 +34,12 @@ class Player(Entity):
         self.speed = PLATE_SIZE
         self.orientation = self.new_orientation = Vector2(1, 0)
         self.body = []
+        self.self_segments = []
         self.last_game_tick = 0
         self.last_input_game_tick = -1
         self.was_selected = False
         self.was_update = False
+        self.last_map_block = None
         self.color = ""
 
     def _create_segment(
@@ -59,7 +61,7 @@ class Player(Entity):
 
         if self.entity_type != "Player":
             return
-
+        self._is_dead = False
         self.was_selected = False
         self.last_game_tick = 0
         self.last_input_game_tick = -1
@@ -89,7 +91,8 @@ class Player(Entity):
     def transition_from(self) -> bool:
         """Removes the entity from the current map block."""
         super().transition_from()
-        self.map_block.remove_player(self)
+        if self.map_block is not None:
+            self.map_block.remove_player(self)
 
     def set_changes_from_client(
         self,
@@ -227,19 +230,27 @@ class Player(Entity):
         super().__lvl_up__()
         print("PLAYER UP!")
 
-    def get_data_for_client(self, game_tick, winer: str | None, animation_tick: float=0) -> GameDataToClientDTO:
+    def get_data_for_client(self, game_tick, data:dict) -> GameDataToClientDTO:
         """Builds the full state sent to this player's client."""
         if self._is_dead:
-            pass
-        entities = self.last_map_block.get_entity_dto if self._is_dead else self.map_block.get_entity_dto
+            name = self.last_map_block.name
+        elif self.map_block is None:
+            name = ""
+        else:
+            name = self.map_block.name
+        if self.map_block is not None or self.last_map_block is not None:
+            entities = self.last_map_block.get_entity_dto if self._is_dead else self.map_block.get_entity_dto
+        else:
+            entities = []
         return GameDataToClientDTO(
             game_tick=game_tick,
-            map_block=self.last_map_block.name if self._is_dead else self.map_block.name,
+            map_block=name,
             entities=entities,
             player=self.__player_data__,
             position=self.position,
-            animation_tick=animation_tick,
-            winer=winer,
+            data={
+                **data,
+            },
         )
 
     def get_light_data(self) -> EntityToClientDTO:
@@ -256,7 +267,7 @@ class Player(Entity):
     def disconnect(self):
         """Removes the player from the current map block."""
         if self.map_block is not None:
-            self.map_block.players_in_game.remove(self)
+            self.transition_from()
 
     def connect(self):
         """Adds the player to the current map block."""

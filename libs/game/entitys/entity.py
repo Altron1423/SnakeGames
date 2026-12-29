@@ -121,7 +121,6 @@ class Entity:
             raise
         if self.map_block is None:
             return False
-        self.map_block.remove_entity(self)
         return True
 
     def get_light_data(self) -> EntityToClientDTO:

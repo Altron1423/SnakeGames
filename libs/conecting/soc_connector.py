@@ -1,5 +1,6 @@
 import ipaddress
 import json
+import struct
 from pathlib import Path
 
 from libs import Version, loger
@@ -67,6 +68,7 @@ class SocConnector:
     server_assets: str = "ServerAssets"
     request_download_assets: str = "RequestDownloadAssets"
     data_for_download_assets: str = "DataForDownloadAssets"
+    buffer: dict[socket, bytearray]
 
     def __init__(self, version: Version):
         """Initializes the SocConnector.
@@ -77,6 +79,7 @@ class SocConnector:
         self.game_version = version
         self.LOCALHOST = self.local_ipv4()
         self.ad_checker = AddressChecker()
+        self.buffer = {}
 
     @staticmethod
     def local_ipv4():
@@ -136,12 +139,27 @@ class SocConnector:
             return
         if type(message) == dict:
             message = json.dumps(message)
-        self.main_socket.send(f"<{message}>".encode())
 
-    def __receive__(self) -> bytes:
-        """Receives data from the socket.
+        payload = f"<{message}>".encode()
+        header = struct.pack(">I", len(payload))
+        self.main_socket.sendall(header + payload)
+        # self.main_socket.sendall(f"<{message}>".encode())
 
-        Returns:
-            bytes: Received raw bytes.
-        """
-        return self.main_socket.recv(2048)
+    def _recv_exact(self, n: int, conn: socket) -> bytes:
+        """Прочитать ровно n байт из сокета (дочитывая кусками)."""
+        b = self.buffer.get(conn)
+        if b is None:
+            b = self.buffer[conn] = bytearray()
+        while len(b) < n:
+            chunk = conn.recv(4096)
+            if not chunk:
+                raise ConnectionError("socket closed")
+            b.extend(chunk)
+        data = bytes(b[:n])
+        del b[:n]
+        return data
+
+    def __receive__(self, conn: socket) -> bytes:
+        header = self._recv_exact(4, conn)
+        (length,) = struct.unpack(">I", header)
+        return self._recv_exact(length, conn)

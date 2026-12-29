@@ -176,6 +176,17 @@
           "size": "<Recalc:<Vector2:0,0>/<Vector2:192,48>>",
           "polygons_name": "interface",
           "png_name": null
+        },
+        {
+          "type": "button",
+          "text": "Турнир",
+          "triggers": {
+            "m1/u": "run_function:game/start_turnir_game"
+          },
+          "position": "<Recalc:<Vector2:1,1>/<Vector2:-424,-65>>",
+          "size": "<Recalc:<Vector2:0,0>/<Vector2:192,48>>",
+          "polygons_name": "interface",
+          "png_name": null
         }
       ]
     },

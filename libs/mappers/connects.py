@@ -146,14 +146,17 @@ class GameDataToClientMapper:
         Returns:
             dict[str, str]: A dictionary representation of the game data.
         """
+        if type(dto.entities) == list:
+            entities = dto.entities
+        else:
+            entities = [EntityToClientMapper.dto_to_dict(g) for g in dto.entities()]
         return {
             "game_tick": dto.game_tick,
             "map_block": dto.map_block,
-            "entities": [EntityToClientMapper.dto_to_dict(g) for g in dto.entities()],
+            "entities": entities,
             "player": ClientPlayerMapper.dto_to_dict(dto.player),
             "position": str(dto.position),
-            "winer": dto.winer,
-            "animation_tick": dto.animation_tick,
+            "data": dto.data,
         }
 
     @staticmethod
@@ -172,6 +175,5 @@ class GameDataToClientMapper:
             entities=[EntityToClientMapper.dict_to_dto(g) for g in data["entities"]],
             player=ClientPlayerMapper.dict_to_dto(data["player"]),
             position=Position2(data["position"]),
-            winer=data["winer"],
-            animation_tick=data["animation_tick"],
+            data=data["data"],
         )

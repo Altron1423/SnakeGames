@@ -4,8 +4,8 @@
     "name": "test_spawn",
     "type": "spawn",
     "changeable": true,
-    "color": [50, 50, 50],
-    "texture": "grass",
+    "color": [162, 255, 120],
+    "texture": null,
     "layer": 1
   }
 }

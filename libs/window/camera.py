@@ -176,7 +176,7 @@ class Camera:
                     pos,
                     self.plate_size
                 )
-                if map_plate.layer:
+                if map_plate.layer == 1:
                     if map_plate.texture is not None:
                         surf = image_loader.get(map_plate.texture)
                         if surf is not None:
@@ -227,7 +227,7 @@ class Camera:
                 labels.append((entity.name, head))
         # Draw after the segments so they cannot cover the text.
         for name, head in labels:
-            label = self.name_font.render(name, True, "red")
+            label = self.name_font.render(name, True, "black")
             self.surface.blit(label, label.get_rect(midbottom=(head.centerx, head.top - 3)))
 
     def get_surface(self):
@@ -285,11 +285,11 @@ class Camera:
 
         if self.was_new:
             self.__update_entities__()
-        if self.cache_background is None or self.snapshot_cache != [self.position, self.count_plate_width, self.scale]:
+        if self.cache_background is None or self.snapshot_cache != [self.position, self.count_plate_width, self.surface_size]:
             self.update_map()
             self.draw()
             self.cache_background = self.surface.copy()
-            self.snapshot_cache = [self.position, self.count_plate_width, self.scale]
+            self.snapshot_cache = [self.position, self.count_plate_width, self.surface_size]
         else:
             self.surface = self.cache_background.copy()
         self.draw_entities(self.animation_tick)

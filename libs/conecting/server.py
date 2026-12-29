@@ -1,6 +1,7 @@
 import asyncio
 from typing import Any, Generator, Callable
 import json
+import struct
 
 from libs import loger, GameDataToClientMapper, GameDataToClientDTO
 
@@ -50,6 +51,8 @@ class ServerConnector(SocConnector):
     local_send_to_server_message: bytes
     local_send_to_client_message: bytes
 
+    buffers: dict
+
     def __init__(self, dto: ConnectClientDTO, save_name: str | None = None):
         """Initializes the ServerConnector.
 
@@ -67,6 +70,7 @@ class ServerConnector(SocConnector):
         self.users = []
         self.local_send_to_server_message = b""
         self.local_send_to_client_message = b""
+        self.buffers = {}
 
     def start_server(self):
         """Starts the server socket and listens for incoming connections.
@@ -107,7 +111,7 @@ class ServerConnector(SocConnector):
 
         for connect in self.external_connections:
             try:
-                d = connect.recv(1024)
+                d = self.__receive__(connect)
                 # loger.log(f"Raw message in <external_connections>: {d}")
                 data = self.decode_message(d, True)
                 if data is None:
@@ -178,7 +182,7 @@ class ServerConnector(SocConnector):
         for connect, user in self.current_users:
             try:
                 if type(connect) == socket:
-                    d = connect.recv(1024)
+                    d = self.__receive__(connect)
                     # loger.log(f"Raw message in <current_users>: {d}")
                 else:
                     d = self.local_send_to_server_message
@@ -202,10 +206,7 @@ class ServerConnector(SocConnector):
                         loger.error(f"Game status message {self.game_status_message=}. Data={data} Error: {e}")
             except BlockingIOError as e:
                 ...
-            except ConnectionAbortedError:
-                self.__drop_connect__(connect)
-                self.disconnect_player(user.name)
-            except ConnectionResetError:
+            except ConnectionAbortedError, ConnectionError, ConnectionResetError:
                 self.__drop_connect__(connect)
                 self.disconnect_player(user.name)
 
@@ -303,7 +304,8 @@ class ServerConnector(SocConnector):
         if type(connect) == str:
             self.local_send_to_client_message = message
         else:
-            connect.send(message)
+            header = struct.pack(">I", len(message))
+            connect.sendall(header + message)
 
     def __local_to_server_send__(self, message: str | dict):
         """Prepares a message to be sent from local to the server.

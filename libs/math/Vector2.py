@@ -78,7 +78,7 @@ class Vector2:
             tp, data = data.split(':')
             if tp != self._vector_type_:
                 print(data)
-                raise TypeError(f"This string not {self._vector_type_}")
+                raise TypeError(f"This string ('{raw_data}') not {self._vector_type_}")
             try:
                 self.set(*list(map(int, data.split(','))))
             except:

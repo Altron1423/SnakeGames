@@ -285,9 +285,9 @@ class AIWorker:
         self.map.clear()
         matr = self.map.get_matrix_map()
         # matr = []
-        # for line in matr[::-1]:
-        #     print(str(line).replace(" 0", "  0").replace("[0", "[ 0"))
-        # print("="*20)
+        for line in matr[::-1]:
+            print(str(line).replace(" 0", "  0").replace("[0", "[ 0"))
+        print("="*20)
         if SETTINGS["bot"].startswith("model:"): # смотрим режим, идём по пути МЛ бота или псевдокод бота
             self.snake.action = self._get_model_bot().predict(matr)
         else:

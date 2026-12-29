@@ -52,7 +52,7 @@ class ClientConnector(SocConnector):
         """
         try:
             raw_server_message: str | dict | None = self.decode_message(
-                self.__receive__(), True
+                self.__receive__(self.main_socket), True
             )
             # loger.log(f"Server message: {raw_server_message}")
             if raw_server_message is not None:
@@ -93,7 +93,7 @@ class ClientConnector(SocConnector):
     def synchronization_server_assets(self) -> str | None:
         self.__send__(self.get_server_assets)
         raw_server_answer: str | dict | None = self.decode_message(
-            self.__receive__()
+            self.__receive__(self.main_socket)
         )
         server_answer = raw_server_answer.get(self.server_assets)
         if server_answer is not None:
@@ -107,7 +107,7 @@ class ClientConnector(SocConnector):
                     }
                 })
                 raw_server_answer: str | dict | None = self.decode_message(
-                    self.__receive__(), string=True
+                    self.__receive__(self.main_socket), string=True
                 )
                 loger.log(raw_server_answer)
                 server_answer = raw_server_answer.get(self.data_for_download_assets)
@@ -145,7 +145,7 @@ class ClientConnector(SocConnector):
             self.__send__({
                 self.join_in_game_message: ConnectClientMapper.dto_to_dict(self.connect_data)
             })
-            connection = self.__receive__()
+            connection = self.__receive__(self.main_socket)
             if self.decode_message(connection, True) == self.true_join_game:
                 self.main_socket.setblocking(False)
                 return True
@@ -191,7 +191,7 @@ class ClientConnector(SocConnector):
             self.__send__(self.testing_server_message)
 
             raw_server_answer: str | dict | None = self.decode_message(
-                self.__receive__()
+                self.__receive__(self.main_socket)
             )
             server_answer = raw_server_answer.get(self.true_server_testing)
             if server_answer is not None:

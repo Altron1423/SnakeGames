@@ -59,9 +59,9 @@ class ClientSnakeSegment(SnakeSegment):
 
         if self.orientation == Vector2(1, 2):
             return "r_d"
-        elif self.orientation == Vector2(-2, -1):
+        elif self.orientation == Vector2(-2, 1):
             return "d_l"
-        elif self.orientation == Vector2(-1, 2):
+        elif self.orientation == Vector2(-1, -2):
             return "l_u"
         elif self.orientation == Vector2(2, -1):
             return "u_r"

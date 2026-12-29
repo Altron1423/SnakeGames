@@ -198,13 +198,19 @@ class MapBlock:
         """Adds a player to the block."""
         self.players_in_game.append(player)
         self.players[player.name] = player
-        # self.add_entity(player, is_player=True)
 
     def remove_player(self, player: "Player"):
         """Removes a player from the block."""
-
-        self.players_in_game.remove(player)
-        self.players.pop(player.name)
+        if player in self.players_in_game:
+            self.players_in_game.remove(player)
+            self.players.pop(player.name)
+        d = self.get_info_positon(
+            abs_position=player.position,
+        )
+        if d is None:
+            raise
+        plate_position, plate, _ = d
+        plate.remove_entity(player)
         # self.remove_entity(player, is_player=True)
 
 
@@ -217,6 +223,7 @@ class MapBlock:
         entity.map_block = None
 
         # print("MapBlock ", self.enemies, entity)
+
         self.enemies.remove(entity)
 
         if plate_remove:

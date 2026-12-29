@@ -38,6 +38,7 @@ class GameClient:
     ticker: Ticker
     game_tick: int
     animation_tick: int
+    was_live: bool
 
     ai_worker: AIWorker
 
@@ -47,6 +48,8 @@ class GameClient:
     send_game_data: Callable[[GameDataToServerDTO], None]
     window: Window
     map_block: MapBlock | None
+
+    data: dict
 
     player: ClientPlayer | str
     entities: dict[int, ClientEnemy]
@@ -67,8 +70,10 @@ class GameClient:
         self.camera_target_position = Position2()
         self.game_tick = 0
         self.animation_tick = 0
-        self.warmup_pending = False #скип первого кадра, чтобы подгрузку псевдокода/модельки никто не видел
+        # self.warmup_pending = False #скип первого кадра, чтобы подгрузку псевдокода/модельки никто не видел
         self.winer = None
+        self.was_live = True
+        self.data = {}
 
         path_proj = Path.cwd()
         for dop_path in ("src/data", "dop_assets"):
@@ -107,7 +112,7 @@ class GameClient:
         self.window = window
 
         self.interface = GameInterface(window)
-        self.follow_player = False
+        self.follow_player = True
         self.camera = Camera(self.interface, self.__get_info_positon__)
         self.camera.set_new_target_position(self.camera_target_position)
         self.camera.entities = self.entities
@@ -171,7 +176,7 @@ class GameClient:
                     self.camera_target_position = new_pos
                 self.camera.set_new_target_position(self.camera_target_position)
             self.camera.update()
-            self.interface.draw(self, self.camera.get_surface(), self.winer)
+        self.interface.draw(self, self.camera.get_surface(), self.data)
 
     def update_entities(self, entities):
         """Synchronizes client entities with server data.
@@ -209,7 +214,7 @@ class GameClient:
             self.entities.pop(name)
 
     def update_player(self, player_data: ClientPlayerDTO, position: Position2):
-        was_create = False
+
         if type(self.player) is str:
             loger.status("Player: init on client")
             name = self.player
@@ -218,63 +223,82 @@ class GameClient:
                 map_block=self.map_block,
                 position=position
             )
-            was_create = True
+
+            self.camera_target_position = self.player.position.copy()
+            self.camera.set_position(self.camera_target_position)
+            self.ai_worker = AIWorker(self.player)
+            self.ai_worker.map_block = self.map_block
+            self.ai_worker.warmup()
+            # self.warmup_pending = True
+            loger.status("Dop structure was initing after player init.")
 
         self.player.get_data_from_server(player_data, position)
 
-        if player_data.id >= 0:
+        if player_data.id > 0:
+            if not self.was_live:
+                self.follow_player = True
+                self.camera.zoom(8)
+            self.was_live = True
             try:
                 self.entities[player_data.id].is_own = True
                 for segment in player_data.self_segments:
                     self.entities[segment].is_own = True
             except KeyError:
                 pass
+        else:
+            if self.was_live:
+                self.camera.zoom(-100)
+                self.camera_target_position.set((self.map_block.size_coordinate // 2).tuple)
+            self.was_live = False
+            self.follow_player = False
 
-        if was_create:
-            self.camera_target_position = self.player.position.copy()
-            self.camera.set_position(self.camera_target_position)
-            self.ai_worker = AIWorker(self.player)
-            self.ai_worker.map_block = self.map_block
-            self.warmup_pending = True
-            loger.status("Dop structure was initing after player init.")
+
 
     def main(self):
         """The main game loop iteration.
         """
-        if self.warmup_pending:  # подготавливаем ботов уже при создании, чтобы не смотреть на пролаг при паузе
-            self.warmup_pending = False
-            self.ai_worker.warmup()
+        # if self.warmup_pending:  # подготавливаем ботов уже при создании, чтобы не смотреть на пролаг при паузе
+        #     self.warmup_pending = False
+        #     self.ai_worker.warmup()
         tf = False
         if self.ticker:
             if type(self.player) is not str:
                 dto = self.player.data_to_server()
-                dto.action = self.action
-                self.action = None
             else:
                 dto = GameDataToServerDTO(
                     game_tick=0,
                     move=Vector2(),
                     action=None,
                 )
+            dto.action = self.action
+            # if type(self.player) is not str:
+            #     dto.game_tick = str(self.player.position)
+            self.action = None
             self.send_game_data(dto)
 
             for act in self.get_data_from_server():
+                self.data = act.data
+                if act.data["status"] == "menu":
+                    continue
                 if self.map_block is None or self.map_block.name != act.map_block:
+                    self.camera.snapshot_cache = 0
                     self.map_block = map_block_loader.get_new(act.map_block)
+                    self.entities.clear()
                     if type(self.player) is not str:
                         self.ai_worker.map_block = self.map_block
-                self.animation_tick = act.animation_tick
+
+                self.animation_tick = act.data["animation_tick"]
                 self.camera.animation_tick = self.animation_tick
                 self.update_entities(act.entities)
                 self.update_player(act.player, act.position)
-                if self.winer is None:
-                    self.winer = act.winer
+
+                self.winer = act.data["winer"]
                 if act.game_tick > self.game_tick:
                     if act.map_block is not None:
                         self.game_tick = act.game_tick
                         tf = True
         self.draw()
-        if tf:
+        if tf and self.player.id > 0:
             # self.map_block.form[0][0].print_map_in_cli()
             self.ai_worker.run()
             self.action = "select"

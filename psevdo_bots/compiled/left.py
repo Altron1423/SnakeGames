@@ -42,6 +42,9 @@ def run(snake, map):
     if map.PosInfo(0, 1) == Змея:
         snake.Left()
         return
+    if map.PosInfo(0, 2) == Змея:
+        snake.Left()
+        return
     if map.PosInfo(0, 1) == Стена:
         if map.PosInfo(-1, 0) == Стена:
             snake.Right()

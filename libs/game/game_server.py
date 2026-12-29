@@ -2,7 +2,7 @@ from typing import Callable, Generator, Any
 
 
 from libs.ticker import Ticker, MainTicker
-from libs.math import Position2
+# from libs.math import Position2
 from . import GameStartException
 from libs.save import SaveFull, MapBlock, HALF_PLATE_SIZE_V
 from libs.generators import SaveCreateTest
@@ -172,6 +172,7 @@ class GameServer:
         elif self.ticker % self.server_tick_rate and not self.pause:
                 self.game_tick += 1
                 self.game_was_run = True
+                # self.map_block.form[0][0].print_map_in_cli()
 
                 if self.game_tick % 30 == 0 and not self.pause:
                     was_create = self.map_block.spawn_fruit()
@@ -179,7 +180,8 @@ class GameServer:
 
         for act, user_name in self.get_user_action():
             player = self.players_in_game[user_name]
-            # loger.log(f"Server {user_name=} {lps=}")
+            if self.ticker % self.server_tick_rate and not self.pause:
+                loger.log(f"Server {user_name=} {act=}")
             if user_name in lps:
                 # print(f"\tRemove {user_name=}")
                 lps.remove(user_name)
@@ -196,15 +198,22 @@ class GameServer:
                 self.pause = not self.pause
                 self.game_was_run = False
             self.send_to_user(
-                player.get_data_for_client(self.game_tick, self.winer, self.animation_progress),
+                player.get_data_for_client(
+                    self.game_tick,
+                    {
+                        "animation_tick": self.animation_progress,
+                        "winer": self.winer,
+                        "status": "buttle",
+                    }),
                 user_name
             )
         if not self.pause:
             # print(lps)
             for user_name in lps:
                 # print(f"\n\nDop update user {user_name=}")
-                # input()
-                self.players_in_game[user_name].update(self.game_tick)
+                if user_name in self.players_in_game:
+                    # input()
+                    self.players_in_game[user_name].update(self.game_tick)
 
         for user_name, player in self.map_block.players.items():
             player.was_update = False
