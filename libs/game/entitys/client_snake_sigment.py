@@ -18,7 +18,7 @@ class ClientSnakeSegment(SnakeSegment):
         """Initializes a new ClientFruit instance.
         """
         super().__init__(None)
-        self.animator = entity_animator_loader.get_new("snake_segment_animator")
+        self.animator = entity_animator_loader.get_new("snake_red_white_animator")
 
     def update_from_server(self, data: EntityToClientDTO):
         """Updates the fruit's state from server data.
@@ -27,12 +27,21 @@ class ClientSnakeSegment(SnakeSegment):
             data (EntityToClientDTO): The server data containing fruit information.
         """
         self.__move_on_positions__(data.position)
-        self.color = data.color
+        if self.color != data.color:
+            self.color = data.color
+            if data.color.endswith(":t"):
+                color = data.color[:-2]
+            else:
+                color = data.color
+            anim = entity_animator_loader.get_new(color + "_animator")
+            if anim is not None:
+                self.animator = anim
+
         self.orientation = data.orientation
         if self.animator is not None:
             t = self.direction_view
-            if self.color:
-                t = f"{t[-1:]}_{self.color}"
+            if self.color.endswith(":t"):
+                t = f"{t[-1:]}_t"
             self.animator.shift_animation((self.position // PLATE_SIZE).manhattan % 2)
 
             self.animator.set_type(t)

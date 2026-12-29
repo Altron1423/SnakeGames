@@ -74,7 +74,7 @@ class Player(Entity):
             for index in range(1, self.INITIAL_LENGTH)
         ]
         if len(self.body) > 0:
-            self.body[-1].color = "t"
+            self.body[-1].color = f"{self.color}:t"
 
         self.self_segments = [segment.id for segment in self.body]
         return self
@@ -210,14 +210,14 @@ class Player(Entity):
             )
 
             if len(self.body) > 0:
-                self.body[-1].color = ""
+                self.body[-1].color = self.color
             self.body.append(
                 self._create_segment(
                     new_tail_position,
                     previous_tail_orientation,
                 )
             )
-            self.body[-1].color = "t"
+            self.body[-1].color = f"{self.color}:t"
 
             self.self_segments.append(self.body[-1].id)
 

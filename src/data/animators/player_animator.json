@@ -1,5 +1,5 @@
 {
-  "type": "entity_animator",
+  "type": "entity_animator1",
   "data": {
     "name": "player_animator",
     "size": "<Size:32,32>",

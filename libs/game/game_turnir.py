@@ -23,6 +23,18 @@ def find_alive(m, a, b):
             return j
     raise ValueError("В блоке нет живого элемента")
 
+colors = [
+    "snake_red_white",
+    "snake_blue_coral",
+    "snake_desert",
+    "snake_emerald_gold",
+    "snake_lime_amber",
+    "snake_purple_teal",
+    "Snake_texture"
+]
+def get_color_snake(n):
+    return colors[n % len(colors)]
+
 class GameTurnir:
     save_manager: SavesManager
     save: SaveFull | None
@@ -137,31 +149,9 @@ class GameTurnir:
         loger.error("Failed spawn player")
         raise RuntimeError("Failed spawn player")
 
-        # for i in range(len(self.save.spawn_positions)):
-        #     position, use = self.save.spawn_positions[i]
-        #     if not use:
-        #         player.set_default(
-        #                 name=name,
-        #                 map_block=self.save.spawn_map_block,
-        #                 position=position + HALF_PLATE_SIZE_V
-        #         )
-        #         self.save.spawn_positions[i][1] = True
-        #         break
-        # else:
-        #     loger.error("Failed spawn player")
-        #     raise RuntimeError("Failed spawn player")
-        #
-        # self.load_players[name] = player
-        # return player
-
-
     def start(self):
         """Starts the server.
-
-        Raises:
-            GameStartException: If the save object is not set.
         """
-
 
     def load_new_map(self):
         self.save = ""
@@ -198,6 +188,9 @@ class GameTurnir:
                         self.tournament_queue.append(
                             l.pop(randint(0, len(l) - 1))
                         )
+                        self.players_in_game[
+                            self.tournament_queue[-1]
+                        ].color = get_color_snake(len(self.tournament_queue))
                     self.__next_battle__()
                     self.status = "battle"
                     self.pause = False

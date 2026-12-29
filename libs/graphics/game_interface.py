@@ -41,7 +41,7 @@ class GameInterface:
                     text_winer = f"Победитель турнира {data["winer"][1:]}"
             else:
                 text_winer = f"Победитель {data["winer"]}"
-            text(frame, text_winer, w//2,h//2, 59, "#000000", True, "center", w)
+            text(frame, text_winer.replace(" ", ""), w//2,h//2, 59, "#000000", True, "center", w)
             text(frame, text_winer, w//2,h//2, 55, WHITE, True, "center", w)
 
         if data.get("status") == "menu":

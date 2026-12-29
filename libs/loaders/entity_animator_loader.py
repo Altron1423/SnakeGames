@@ -33,6 +33,7 @@ class EntityAnimatorLoader(Loader):
                 for animation_pack_name in data.animation_pack:
                     animation_pack = AnimationPack()
                     ap_dto = data.animation_pack[animation_pack_name]
+                    print(ap_dto, path)
                     image = image_loader.get(ap_dto.texture)
                     line = -data.size.z * ap_dto.line
 

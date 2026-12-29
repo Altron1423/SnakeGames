@@ -4,7 +4,14 @@
     "snake_head": "src/data/images/SnHead.png",
     "snake_body": "src/data/images/snake.png",
     "snake_tail": "src/data/images/SnTail.png",
-    "snake_segments": "src/data/images/snake_red_white.png",
+
+    "snake_red_white": "src/data/images/snake_red_white.png",
+    "snake_blue_coral": "src/data/images/snake_blue_coral.png",
+    "snake_desert": "src/data/images/snake_desert.png",
+    "snake_emerald_gold": "src/data/images/snake_emerald_gold.png",
+    "snake_lime_amber": "src/data/images/snake_lime_amber.png",
+    "snake_purple_teal": "src/data/images/snake_purple_teal.png",
+    "snake_texture": "src/data/images/Snake_texture.png",
 
     "fruit_growth": "src/data/images/fruits.png",
     "fruits": "src/data/images/fruit.png",

@@ -62,7 +62,7 @@ class DefaultAnimator:
         animator_pack.set_scale(self.first_scale * self.second_scale)
         self.scale_surface[name] = animator_pack
 
-    def set_type(self, type_d: str):
+    def set_type(self, type_d: str) -> bool:
         """Sets the active animation type.
 
         Args:
@@ -71,6 +71,8 @@ class DefaultAnimator:
         if type_d in self.default_surface and self.type != type_d:
             self.type = type_d
             self.animation_start_tick = None
+            return True
+        return False
 
     def shift_animation(self, animation_tick: int):
         """Restarts the current animation from its first frame."""

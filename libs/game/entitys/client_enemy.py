@@ -18,10 +18,10 @@ class ClientEnemy(Enemy):
 
     def __init__(self):
         super().__init__()
-        self.animator = entity_animator_loader.get_new("player_animator")
+        self.animator = entity_animator_loader.get_new("snake_red_white_animator")
         self.last_direction_view = "down"
         self.scaled_collision = self.collision * 1
-        self.color = None
+        self.color = ""
 
     def update_from_server(self, data: EntityToClientDTO):
         """Updates this entity and restarts its animation when it moves."""
@@ -29,10 +29,15 @@ class ClientEnemy(Enemy):
         self.name = data.name
         self.__move_on_positions__(data.position)
         self.orientation = data.orientation
-        self.color = data.color
+
+        if self.color != data.color:
+            self.color = data.color
+            anim = entity_animator_loader.get_new(data.color + "_animator")
+            if anim is not None:
+                self.animator = anim
 
         if self.animator is not None:
-            self.animator.set_type(self.preferential_orientation)
+            r = self.animator.set_type(self.preferential_orientation)
             self.animator.shift_animation((self.position // PLATE_SIZE).manhattan % 2)
 
     def set_scale(self, scale: float):

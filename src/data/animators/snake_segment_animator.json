@@ -1,5 +1,5 @@
 {
-  "type": "entity_animator",
+  "type": "entity_animator1",
   "data": {
     "name": "snake_segment_animator2",
     "size": "<Size:32,32>",
